@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KLU Hub — Attendance, Tasks & Moments</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .tab-btn.active { background: #4f46e5; color: #ffffff; box-shadow: 0 1px 3px rgba(79,70,229,0.3); }
+    .pill-btn.active { background: #1e293b; color: #ffffff; }
+    .mood-chip.active { background: #4f46e5; color: #ffffff; border-color: #4f46e5; }
+    .status-btn { transition: all 140ms ease; }
+    .status-btn:active { transform: scale(0.96); }
+    .code-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+    .code-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">KLU Personal Hub</h1>
+          <p class="text-xs text-slate-500 flex items-center gap-1.5">
+            <span id="liveClock">--:--</span>
+            <span>•</span>
+            <span id="modeBadge" class="inline-flex items-center gap-1 font-medium text-amber-700">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span> Not Connected
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnQuickSync" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Sync Sheet</span>
+        </button>
+        <button id="btnSampleToggle" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span id="sampleToggleLabel">Try Sample Data</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-6xl mx-auto px-4 pb-2.5 overflow-x-auto">
+      <nav class="flex items-center gap-1.5 min-w-max" aria-label="Main views">
+        <button data-tab="attendance" class="tab-btn active inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          <i data-lucide="calendar-clock" class="w-4 h-4"></i> Attendance
+        </button>
+        <button data-tab="courses" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Courses (85%/75%)
+        </button>
+        <button data-tab="tasks" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          <i data-lucide="check-square" class="w-4 h-4"></i> Tasks
+          <span id="navTaskBadge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700">0</span>
+        </button>
+        <button data-tab="moments" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          <i data-lucide="heart" class="w-4 h-4"></i> Moments
+          <span id="navMomentBadge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700">0</span>
+        </button>
+        <button data-tab="backend" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          <i data-lucide="database" class="w-4 h-4"></i> Sheet Backend & GitHub
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-6xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- Connection Banner (hidden once connected to live Sheet) -->
+    <section id="connectBanner" class="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-sky-50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-700">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Separate Database Architecture
+        </div>
+        <h2 class="text-sm sm:text-base font-bold text-slate-900">Your Google Sheet is the database — zero personal data is stored in this HTML file</h2>
+        <p class="text-xs sm:text-sm text-slate-600">Connect your Apps Script Web App URL to pull your real timetable, sync attendance, push Tasks to Google Tasks, and save Moments—or test the UI right now with sample data.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="btnBannerSetup" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">Connect Google Sheet</button>
+        <button id="btnBannerSample" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">Preview Sample Data</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: ATTENDANCE ==================== -->
+    <section id="view-attendance" class="space-y-4">
+      <!-- Date & Time Navigator -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button id="btnPrevDay" class="p-2 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700" title="Previous day">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <input id="datePicker" type="date" class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <button id="btnNextDay" class="p-2 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700" title="Next day">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+            <button id="btnToday" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold transition">Today</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnMarkAllPresent" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">All Present</button>
+            <button id="btnMarkAllBunk" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">All Bunk</button>
+            <button id="btnToggleHoliday" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition">
+              <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+              <span id="holidayBtnText">Mark Sudden Holiday</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Day info & slot filter -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-2">
+            <span id="selectedDayLabel" class="text-sm font-bold text-slate-800">—</span>
+            <span id="dayCountBadge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">0 slots</span>
+            <span id="suddenHolidayPill" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Sudden Holiday (Excluded)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button data-slotfilter="all" class="pill-btn active px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">All Slots</button>
+            <button data-slotfilter="morning" class="pill-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">Morning (&lt;13:00)</button>
+            <button data-slotfilter="afternoon" class="pill-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">Afternoon (13:00+)</button>
+            <button data-slotfilter="crt" class="pill-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">CRT Only</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOW / UP NEXT Banner -->
+      <div id="nowBanner" class="hidden rounded-2xl border border-brand-200 bg-brand-50/70 p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded-md bg-brand-600 text-white text-[11px] font-bold uppercase tracking-wide" id="nowTag">NOW</span>
+          <p class="text-sm font-semibold text-slate-900" id="nowText">—</p>
+        </div>
+        <button id="btnJumpNow" class="text-xs font-semibold text-brand-700 hover:underline">Jump to slot</button>
+      </div>
+
+      <!-- Slots List -->
+      <div id="slotsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 2: COURSES (PER-COURSE ONLY) ==================== -->
+    <section id="view-courses" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Per-Course Attendance Standing</h2>
+            <p class="text-xs text-slate-500">Calculated individually per course (L=100%, T=100%, P=50%, S=25%, CRT=100%). Promotion ≥85% • Condonation 75–84.99% • Detained &lt;75%.</p>
+          </div>
+          <div id="courseSummaryPills" class="flex items-center gap-2 text-xs font-semibold"></div>
+        </div>
+        <div class="relative h-72">
+          <canvas id="coursesChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Per-course cards -->
+      <div id="courseCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Sudden Holidays Manager -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Sudden / Unplanned Holidays</h3>
+            <p class="text-xs text-slate-500">Dates added here are automatically excluded from denominator calculations in both the app and your Google Sheet.</p>
+          </div>
+        </div>
+        <form id="holidayForm" class="flex flex-wrap items-center gap-2">
+          <input id="holDate" type="date" required class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium" />
+          <input id="holReason" type="text" placeholder="Reason (e.g. Heavy Rain, Bandh)" required class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition">Add Holiday</button>
+        </form>
+        <div id="holidaysList" class="flex flex-wrap gap-2 pt-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TASKS -> SHEET -> GOOGLE TASKS ==================== -->
+    <section id="view-tasks" class="hidden space-y-5">
+      <!-- Pipeline Explainer -->
+      <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-xs sm:text-sm text-emerald-900 font-medium">
+          <i data-lucide="workflow" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+          <span><strong>Auto-Sync Flow:</strong> Add or check off a task here → saves to Sheet <code class="px-1.5 py-0.5 rounded bg-white text-emerald-800 text-xs">Tasks</code> tab → Apps Script automatically creates/updates it in <strong>Google Tasks</strong>.</span>
+        </div>
+        <button id="btnPullTasks" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">Sync Google Tasks</button>
+      </div>
+
+      <!-- Add Task Form -->
+      <form id="taskForm" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <h2 class="text-sm font-bold text-slate-900">Quick Add Task</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input id="taskTitle" type="text" required placeholder="Task title (e.g. Submit 24MT2012 Assignment)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input id="taskCourse" type="text" placeholder="Course / Tag (e.g. 24MT2012, CRT)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <select id="taskPriority" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="Medium">Priority: Medium</option>
+            <option value="High">Priority: High</option>
+            <option value="Low">Priority: Low</option>
+          </select>
+          <input id="taskDueDate" type="date" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input id="taskDueTime" type="time" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input id="taskNotes" type="text" placeholder="Optional notes..." class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div class="flex items-center justify-end">
+          <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add to Sheet &amp; Google Tasks
+          </button>
+        </div>
+      </form>
+
+      <!-- Filters & List -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button data-taskfilter="all" class="task-filter-btn pill-btn active px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">All</button>
+            <button data-taskfilter="Pending" class="task-filter-btn pill-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Pending</button>
+            <button data-taskfilter="Completed" class="task-filter-btn pill-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Completed</button>
+            <button data-taskfilter="High" class="task-filter-btn pill-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">High Priority</button>
+          </div>
+          <input id="taskSearch" type="search" placeholder="Search tasks..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-48 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div id="tasksList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MOMENTS ==================== -->
+    <section id="view-moments" class="hidden space-y-5">
+      <!-- Quick Capture Form -->
+      <form id="momentForm" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-900">Capture a Moment</h2>
+          <span class="text-xs text-slate-500">Saved to Sheet <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">Moments</code> tab</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input id="momTitle" type="text" required placeholder="What happened? (e.g. Crushed the lab viva!)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input id="momDate" type="date" required class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input id="momTime" type="time" required class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+
+        <!-- Mood Selector -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-semibold text-slate-500 mr-1">Mood:</span>
+          <button type="button" data-mood="Great" class="mood-chip active px-2.5 py-1 rounded-full border border-slate-200 text-xs font-semibold">Great</button>
+          <button type="button" data-mood="Happy" class="mood-chip px-2.5 py-1 rounded-full border border-slate-200 text-xs font-semibold">Happy</button>
+          <button type="button" data-mood="Chill" class="mood-chip px-2.5 py-1 rounded-full border border-slate-200 text-xs font-semibold">Chill</button>
+          <button type="button" data-mood="Focused" class="mood-chip px-2.5 py-1 rounded-full border border-slate-200 text-xs font-semibold">Focused</button>
+          <button type="button" data-mood="Grateful" class="mood-chip px-2.5 py-1 rounded-full border border-slate-200 text-xs font-semibold">Grateful</button>
+          <button type="button" data-mood="Tired" class="mood-chip px-2.5 py-1 rounded-full border border-slate-200 text-xs font-semibold">Tired</button>
+          <button type="button" data-mood="Stressed" class="mood-chip px-2.5 py-1 rounded-full border border-slate-200 text-xs font-semibold">Stressed</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="momTag" type="text" placeholder="Tag (e.g. Campus, Friends, Study, Win)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input id="momPhoto" type="url" placeholder="Optional Photo / Drive URL (https://...)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+
+        <textarea id="momNotes" rows="2" placeholder="Write a quick note about this moment..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+
+        <div class="flex items-center justify-end">
+          <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="bookmark-plus" class="w-4 h-4"></i> Save Moment
+          </button>
+        </div>
+      </form>
+
+      <!-- Moments Filter & Timeline -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <select id="momFilterMood" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white font-semibold text-slate-700">
+            <option value="all">All Moods</option>
+            <option value="Great">Great</option>
+            <option value="Happy">Happy</option>
+            <option value="Chill">Chill</option>
+            <option value="Focused">Focused</option>
+            <option value="Grateful">Grateful</option>
+            <option value="Tired">Tired</option>
+            <option value="Stressed">Stressed</option>
+          </select>
+          <input id="momSearch" type="search" placeholder="Search moments..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-48 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div id="momentsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SHEET BACKEND & GITHUB ==================== -->
+    <section id="view-backend" class="hidden space-y-5">
+      <!-- Connect Form -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">1. Connect Your Google Sheet Database</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Your Web App URL is saved only in this browser's local storage — never inside the HTML file on GitHub.</p>
+        </div>
+        <form id="backendForm" class="flex flex-col sm:flex-row gap-2.5">
+          <input id="apiUrlInput" type="url" required placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold transition">Save &amp; Sync</button>
+          <button type="button" id="btnDisconnect" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">Disconnect</button>
+        </form>
+        <div id="backendStats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] text-slate-500 font-medium">Sessions Loaded</p><p id="statSessions" class="text-lg font-bold text-slate-900">0</p></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] text-slate-500 font-medium">Sudden Holidays</p><p id="statHolidays" class="text-lg font-bold text-slate-900">0</p></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] text-slate-500 font-medium">Tasks</p><p id="statTasks" class="text-lg font-bold text-slate-900">0</p></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] text-slate-500 font-medium">Moments</p><p id="statMoments" class="text-lg font-bold text-slate-900">0</p></div>
+        </div>
+      </div>
+
+      <!-- Setup Steps -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> 2. Google Sheet + Tasks API Setup</h3>
+          <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1.5 leading-relaxed">
+            <li>Open your Google Sheet → <strong>Extensions → Apps Script</strong>.</li>
+            <li>In the left sidebar next to <strong>Services</strong>, click <strong>+</strong>, choose <strong>Tasks API</strong>, and click <strong>Add</strong> (this enables automatic Google Tasks sync).</li>
+            <li>Replace the editor code with the <strong>Code.gs</strong> below and click <strong>Save</strong>.</li>
+            <li>Click <strong>Deploy → New deployment → Web app</strong>, set Execute as <strong>Me</strong>, Who has access <strong>Anyone</strong>, authorize permissions, and copy the Web App URL.</li>
+            <li><em>Optional (Sheet → Tasks auto-sync):</em> In Apps Script <strong>Triggers</strong> (clock icon), add a trigger for <code class="bg-slate-100 px-1 rounded">syncSheetToGoogleTasks</code> on <strong>On edit</strong> or every <strong>5 minutes</strong> so rows you type directly into the Sheet also appear in Google Tasks.</li>
+          </ol>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="github" class="w-4 h-4 text-slate-800"></i> 3. Host Separately on GitHub Pages</h3>
+          <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1.5 leading-relaxed">
+            <li>Download this HTML file and rename it to <code class="bg-slate-100 px-1 rounded">index.html</code>.</li>
+            <li>Create a new <strong>Public</strong> GitHub repository (e.g. <code class="bg-slate-100 px-1 rounded">klu-hub</code>) and upload <code class="bg-slate-100 px-1 rounded">index.html</code>.</li>
+            <li>Go to <strong>Settings → Pages</strong>, choose <strong>Deploy from a branch</strong> → <code class="bg-slate-100 px-1 rounded">main</code> / <code class="bg-slate-100 px-1 rounded">/ (root)</code> → <strong>Save</strong>.</li>
+            <li>Open your live GitHub Pages URL, paste your Apps Script Web App URL above, and click <strong>Save &amp; Sync</strong>.</li>
+            <li>Add the page to your phone's Home Screen for instant 1-tap access.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Ready-to-copy Code.gs -->
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-sm">
+        <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-white">Code.gs</span>
+            <span class="text-[11px] text-slate-400">Attendance + Holidays + Tasks (Google Tasks API) + Moments</span>
+          </div>
+          <button id="btnCopyScript" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Code.gs
+          </button>
+        </div>
+        <pre id="appsScriptCode" class="code-scroll p-4 text-[11px] leading-relaxed text-slate-200 overflow-x-auto max-h-96 font-mono"></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toastBox" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    // ==================== APPS SCRIPT CODE (SHOWN IN BACKEND TAB) ====================
+    const APPS_SCRIPT_TEMPLATE = `// KLU Personal Hub — Google Sheets + Google Tasks Backend (Code.gs)
+// Prerequisite: In Apps Script sidebar -> Services (+) -> Add "Tasks API"
+
+const SHEET_DAILY = 'Daily_Log';
+const SHEET_HOLIDAYS = 'Holidays_&_Exams';
+const SHEET_TASKS = 'Tasks';
+const SHEET_MOMENTS = 'Moments';
+
+function doGet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return jsonOut({
+    ok: true,
+    sessions: readDailyLog_(ss),
+    holidays: readSuddenHolidays_(ss),
+    tasks: readTasks_(ss),
+    moments: readMoments_(ss)
+  });
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents || '{}');
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const action = body.action;
+
+    if (action === 'updateStatus') {
+      const sh = ss.getSheetByName(SHEET_DAILY);
+      sh.getRange(Number(body.row), 9).setValue(body.status);
+      return jsonOut({ ok: true });
+    }
+    if (action === 'bulkUpdateStatus') {
+      const sh = ss.getSheetByName(SHEET_DAILY);
+      (body.rows || []).forEach(r => sh.getRange(Number(r), 9).setValue(body.status));
+      return jsonOut({ ok: true });
+    }
+    if (action === 'addHoliday') {
+      const sh = ss.getSheetByName(SHEET_HOLIDAYS);
+      const vals = sh.getRange('B35:B64').getDisplayValues();
+      for (let i = 0; i < vals.length; i++) {
+        if (!vals[i][0]) {
+          sh.getRange(35 + i, 2, 1, 4).setValues([[body.date, body.reason || 'Sudden Holiday', 'Holiday', 'Web App']]);
+          break;
+        }
+      }
+      return jsonOut({ ok: true, holidays: readSuddenHolidays_(ss) });
+    }
+    if (action === 'removeHoliday') {
+      const sh = ss.getSheetByName(SHEET_HOLIDAYS);
+      const vals = sh.getRange('B35:B64').getDisplayValues();
+      for (let i = 0; i < vals.length; i++) {
+        if (vals[i][0] === body.date) {
+          sh.getRange(35 + i, 2, 1, 4).clearContent();
+          break;
+        }
+      }
+      return jsonOut({ ok: true, holidays: readSuddenHolidays_(ss) });
+    }
+    if (action === 'addTask') {
+      const sh = ss.getSheetByName(SHEET_TASKS);
+      const id = body.id || ('T-' + Date.now());
+      const nowIso = new Date().toISOString();
+      let gTaskId = '';
+      try {
+        const gTask = {
+          title: body.course ? ('[' + body.course + '] ' + body.title) : body.title,
+          notes: [body.priority ? ('Priority: ' + body.priority) : '', body.dueTime ? ('Time: ' + body.dueTime) : '', body.notes || ''].filter(Boolean).join(' | ')
+        };
+        if (body.dueDate) gTask.due = body.dueDate + 'T00:00:00.000Z';
+        const created = Tasks.Tasks.insert(gTask, '@default');
+        gTaskId = created.id || '';
+      } catch (err) {
+        gTaskId = '';
+      }
+      sh.appendRow([id, body.title, body.course || '', body.dueDate || '', body.dueTime || '', body.priority || 'Medium', 'Pending', body.notes || '', gTaskId, nowIso, gTaskId ? nowIso : '']);
+      return jsonOut({ ok: true, googleTaskId: gTaskId, tasks: readTasks_(ss) });
+    }
+    if (action === 'toggleTask') {
+      const sh = ss.getSheetByName(SHEET_TASKS);
+      const data = sh.getDataRange().getValues();
+      for (let r = 1; r < data.length; r++) {
+        if (String(data[r][0]) === String(body.id)) {
+          const newStatus = body.status;
+          sh.getRange(r + 1, 7).setValue(newStatus);
+          const gTaskId = data[r][8];
+          if (gTaskId) {
+            try {
+              Tasks.Tasks.patch({ status: newStatus === 'Completed' ? 'completed' : 'needsAction' }, '@default', gTaskId);
+              sh.getRange(r + 1, 11).setValue(new Date().toISOString());
+            } catch (err) {}
+          }
+          break;
+        }
+      }
+      return jsonOut({ ok: true, tasks: readTasks_(ss) });
+    }
+    if (action === 'deleteTask') {
+      const sh = ss.getSheetByName(SHEET_TASKS);
+      const data = sh.getDataRange().getValues();
+      for (let r = 1; r < data.length; r++) {
+        if (String(data[r][0]) === String(body.id)) {
+          const gTaskId = data[r][8];
+          if (gTaskId) { try { Tasks.Tasks.remove('@default', gTaskId); } catch (err) {} }
+          sh.deleteRow(r + 1);
+          break;
+        }
+      }
+      return jsonOut({ ok: true, tasks: readTasks_(ss) });
+    }
+    if (action === 'syncTasks') {
+      syncSheetToGoogleTasks();
+      return jsonOut({ ok: true, tasks: readTasks_(ss) });
+    }
+    if (action === 'addMoment') {
+      const sh = ss.getSheetByName(SHEET_MOMENTS);
+      const id = body.id || ('M-' + Date.now());
+      sh.appendRow([id, body.date || '', body.time || '', body.title || '', body.mood || 'Great', body.tag || '', body.notes || '', body.photoUrl || '', new Date().toISOString()]);
+      return jsonOut({ ok: true, moments: readMoments_(ss) });
+    }
+    if (action === 'deleteMoment') {
+      const sh = ss.getSheetByName(SHEET_MOMENTS);
+      const data = sh.getDataRange().getValues();
+      for (let r = 1; r < data.length; r++) {
+        if (String(data[r][0]) === String(body.id)) {
+          sh.deleteRow(r + 1);
+          break;
+        }
+      }
+      return jsonOut({ ok: true, moments: readMoments_(ss) });
+    }
+    return jsonOut({ ok: false, error: 'Unknown action' });
+  } catch (err) {
+    return jsonOut({ ok: false, error: String(err) });
+  }
+}
+
+// Run via Installable Trigger (On edit or every 5 min) so rows typed in Sheet sync to Google Tasks
+function syncSheetToGoogleTasks() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sh = ss.getSheetByName(SHEET_TASKS);
+  if (!sh) return;
+  const data = sh.getDataRange().getValues();
+  for (let r = 1; r < data.length; r++) {
+    const title = data[r][1];
+    if (!title) continue;
+    let id = data[r][0];
+    if (!id) { id = 'T-' + Date.now() + '-' + r; sh.getRange(r + 1, 1).setValue(id); }
+    const course = data[r][2] || '';
+    const dueDate = formatDateVal_(data[r][3]);
+    const priority = data[r][5] || 'Medium';
+    const status = data[r][6] || 'Pending';
+    const notes = data[r][7] || '';
+    const gTaskId = data[r][8];
+    try {
+      if (!gTaskId) {
+        const gTask = { title: course ? ('[' + course + '] ' + title) : String(title), notes: ('Priority: ' + priority + (notes ? ' | ' + notes : '')) };
+        if (dueDate) gTask.due = dueDate + 'T00:00:00.000Z';
+        const created = Tasks.Tasks.insert(gTask, '@default');
+        sh.getRange(r + 1, 9).setValue(created.id || '');
+        sh.getRange(r + 1, 11).setValue(new Date().toISOString());
+      } else {
+        Tasks.Tasks.patch({ status: status === 'Completed' ? 'completed' : 'needsAction' }, '@default', gTaskId);
+      }
+    } catch (err) {}
+  }
+}
+
+function readDailyLog_(ss) {
+  const sh = ss.getSheetByName(SHEET_DAILY);
+  if (!sh) return [];
+  const data = sh.getDataRange().getValues();
+  const out = [];
+  for (let r = 1; r < data.length; r++) {
+    const dateStr = formatDateVal_(data[r][0]);
+    if (!dateStr) continue;
+    out.push({
+      row: r + 1,
+      date: dateStr,
+      day: String(data[r][1] || ''),
+      time: String(data[r][2] || ''),
+      course: String(data[r][3] || ''),
+      component: String(data[r][4] || 'L'),
+      periods: Number(data[r][5] || 1),
+      weight: Number(data[r][6] || 1),
+      wtPts: Number(data[r][7] || 1),
+      status: String(data[r][8] || 'Scheduled'),
+      effectiveStatus: String(data[r][9] || data[r][8] || 'Scheduled')
+    });
+  }
+  return out;
+}
+
+function readSuddenHolidays_(ss) {
+  const sh = ss.getSheetByName(SHEET_HOLIDAYS);
+  if (!sh) return [];
+  const vals = sh.getRange('B35:C64').getDisplayValues();
+  return vals.filter(r => r[0]).map(r => ({ date: r[0], reason: r[1] || 'Sudden Holiday' }));
+}
+
+function readTasks_(ss) {
+  const sh = ss.getSheetByName(SHEET_TASKS);
+  if (!sh) return [];
+  const data = sh.getDataRange().getValues();
+  const out = [];
+  for (let r = 1; r < data.length; r++) {
+    if (!data[r][1]) continue;
+    out.push({
+      id: String(data[r][0] || ('R' + (r + 1))),
+      title: String(data[r][1]),
+      course: String(data[r][2] || ''),
+      dueDate: formatDateVal_(data[r][3]),
+      dueTime: String(data[r][4] || ''),
+      priority: String(data[r][5] || 'Medium'),
+      status: String(data[r][6] || 'Pending'),
+      notes: String(data[r][7] || ''),
+      googleTaskId: String(data[r][8] || ''),
+      createdAt: String(data[r][9] || '')
+    });
+  }
+  return out;
+}
+
+function readMoments_(ss) {
+  const sh = ss.getSheetByName(SHEET_MOMENTS);
+  if (!sh) return [];
+  const data = sh.getDataRange().getValues();
+  const out = [];
+  for (let r = 1; r < data.length; r++) {
+    if (!data[r][3]) continue;
+    out.push({
+      id: String(data[r][0] || ('M' + (r + 1))),
+      date: formatDateVal_(data[r][1]),
+      time: String(data[r][2] || ''),
+      title: String(data[r][3]),
+      mood: String(data[r][4] || 'Great'),
+      tag: String(data[r][5] || ''),
+      notes: String(data[r][6] || ''),
+      photoUrl: String(data[r][7] || ''),
+      createdAt: String(data[r][8] || '')
+    });
+  }
+  return out.reverse();
+}
+
+function formatDateVal_(v) {
+  if (!v) return '';
+  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  return String(v).slice(0, 10);
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    // ==================== GENERIC SAMPLE DATA (ONLY WHEN USER CLICKS PREVIEW MODE) ====================
+    function buildSampleData() {
+      const today = getTodayIso();
+      return {
+        sessions: [
+          { row: 2, date: today, day: 'Today', time: '09:20-11:00', course: 'COURSE-101', component: 'L', periods: 2, weight: 1.0, wtPts: 2.0, status: 'Present' },
+          { row: 3, date: today, day: 'Today', time: '11:10-12:50', course: 'COURSE-202', component: 'P', periods: 2, weight: 0.5, wtPts: 1.0, status: 'Scheduled' },
+          { row: 4, date: today, day: 'Today', time: '13:50-15:40', course: 'CRT', component: 'CRT', periods: 2, weight: 1.0, wtPts: 2.0, status: 'Scheduled' },
+          { row: 5, date: today, day: 'Today', time: '15:50-17:30', course: 'COURSE-101', component: 'S', periods: 2, weight: 0.25, wtPts: 0.5, status: 'Bunk' }
+        ],
+        holidays: [{ date: '2027-01-26', reason: 'Sample Holiday' }],
+        tasks: [
+          { id: 'T-1', title: 'Complete Lab Record', course: 'COURSE-202', dueDate: today, dueTime: '18:00', priority: 'High', status: 'Pending', notes: 'Submit before next lab', googleTaskId: 'sample-gt-1' },
+          { id: 'T-2', title: 'Practice CRT Aptitude Set 3', course: 'CRT', dueDate: today, dueTime: '20:00', priority: 'Medium', status: 'Completed', notes: '40 questions', googleTaskId: 'sample-gt-2' }
+        ],
+        moments: [
+          { id: 'M-1', date: today, time: '12:55', title: 'Finished morning sessions early', mood: 'Great', tag: 'Campus', notes: 'Grabbed lunch with friends during Slot 7 break.', photoUrl: '' }
+        ]
+      };
+    }
+
+    // ==================== STATE ====================
+    const STORAGE_KEY = 'klu_hub_config_v2';
+    const state = {
+      apiUrl: '',
+      sampleMode: false,
+      activeTab: 'attendance',
+      selectedDate: getTodayIso(),
+      slotFilter: 'all',
+      taskFilter: 'all',
+      taskSearch: '',
+      momentMood: 'Great',
+      momentFilterMood: 'all',
+      momentSearch: '',
+      sessions: [],
+      holidays: [],
+      tasks: [],
+      moments: [],
+      chart: null
+    };
+
+    // ==================== HELPERS ====================
+    function getTodayIso() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getNowTime() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function shiftDate(iso, deltaDays) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatHumanDate(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (saved.apiUrl) state.apiUrl = saved.apiUrl;
+      } catch (e) {}
+    }
+
+    function saveConfig() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ apiUrl: state.apiUrl }));
+      } catch (e) {}
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white',
+        success: 'bg-emerald-700 text-white',
+        error: 'bg-rose-700 text-white',
+        warn: 'bg-amber-600 text-white'
+      };
+      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl text-xs font-semibold shadow-lg ${colors[type] || colors.info} transition`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function isHoliday(dateIso) {
+      return state.holidays.some(h => h.date === dateIso);
+    }
+
+    function effectiveStatus(s) {
+      if (isHoliday(s.date)) return 'Holiday';
+      return s.status || 'Scheduled';
+    }
+
+    function parseStartMinutes(timeStr) {
+      const m = String(timeStr || '').match(/(\d{1,2}):(\d{2})/);
+      if (!m) return 0;
+      return Number(m[1]) * 60 + Number(m[2]);
+    }
+
+    // ==================== API SYNC ====================
+    async function fetchFromSheet() {
+      if (!state.apiUrl) {
+        showToast('Connect your Sheet Web App URL in the Backend tab first.', 'warn');
+        return;
+      }
+      showToast('Syncing from Google Sheet...', 'info');
+      try {
+        const res = await fetch(state.apiUrl, { method: 'GET' });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Sync failed');
+        state.sampleMode = false;
+        state.sessions = data.sessions || [];
+        state.holidays = data.holidays || [];
+        state.tasks = data.tasks || [];
+        state.moments = data.moments || [];
+        if (state.sessions.length && !state.sessions.some(s => s.date === state.selectedDate)) {
+          const upcoming = state.sessions.find(s => s.date >= getTodayIso()) || state.sessions[0];
+          if (upcoming) state.selectedDate = upcoming.date;
+        }
+        renderAll();
+        showToast(`Synced ${state.sessions.length} slots, ${state.tasks.length} tasks & ${state.moments.length} moments.`, 'success');
+      } catch (err) {
+        showToast('Could not reach Sheet Web App. Check deployment URL.', 'error');
+      }
+    }
+
+    async function postToSheet(payload) {
+      if (!state.apiUrl || state.sampleMode) return null;
+      try {
+        const res = await fetch(state.apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (err) {
+        showToast('Saved locally; Sheet sync failed.', 'error');
+        return null;
+      }
+    }
+
+    // ==================== RENDERING ====================
+    function renderAll() {
+      updateHeaderAndBadges();
+      document.getElementById('datePicker').value = state.selectedDate;
+      renderAttendance();
+      renderCourses();
+      renderTasks();
+      renderMoments();
+      renderBackendStats();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateHeaderAndBadges() {
+      const modeBadge = document.getElementById('modeBadge');
+      const banner = document.getElementById('connectBanner');
+      const sampleLabel = document.getElementById('sampleToggleLabel');
+
+      if (state.apiUrl && !state.sampleMode) {
+        modeBadge.className = 'inline-flex items-center gap-1 font-medium text-emerald-700';
+        modeBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Live Sheet DB';
+        banner.classList.add('hidden');
+        sampleLabel.textContent = 'Sample Mode';
+      } else if (state.sampleMode) {
+        modeBadge.className = 'inline-flex items-center gap-1 font-medium text-indigo-700';
+        modeBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-indigo-500"></span> Sample Preview';
+        banner.classList.remove('hidden');
+        sampleLabel.textContent = 'Exit Sample';
+      } else {
+        modeBadge.className = 'inline-flex items-center gap-1 font-medium text-amber-700';
+        modeBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Not Connected';
+        banner.classList.remove('hidden');
+        sampleLabel.textContent = 'Try Sample Data';
+      }
+
+      const pendingTasks = state.tasks.filter(t => t.status !== 'Completed').length;
+      document.getElementById('navTaskBadge').textContent = pendingTasks;
+      document.getElementById('navMomentBadge').textContent = state.moments.length;
+    }
+
+    function renderAttendance() {
+      const container = document.getElementById('slotsList');
+      const dayIso = state.selectedDate;
+      const hol = isHoliday(dayIso);
+
+      document.getElementById('selectedDayLabel').textContent = formatHumanDate(dayIso);
+      document.getElementById('suddenHolidayPill').classList.toggle('hidden', !hol);
+      document.getElementById('holidayBtnText').textContent = hol ? 'Remove Sudden Holiday' : 'Mark Sudden Holiday';
+
+      let slots = state.sessions.filter(s => s.date === dayIso);
+      document.getElementById('dayCountBadge').textContent = `${slots.length} slot${slots.length === 1 ? '' : 's'}`;
+
+      if (state.slotFilter === 'morning') slots = slots.filter(s => parseStartMinutes(s.time) < 780);
+      if (state.slotFilter === 'afternoon') slots = slots.filter(s => parseStartMinutes(s.time) >= 780);
+      if (state.slotFilter === 'crt') slots = slots.filter(s => String(s.course).toUpperCase() === 'CRT' || String(s.component).toUpperCase() === 'CRT');
+
+      // NOW / UP NEXT highlight if viewing today
+      const nowBanner = document.getElementById('nowBanner');
+      if (dayIso === getTodayIso() && slots.length && !hol) {
+        const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+        const nextSlot = slots.find(s => parseStartMinutes(s.time) + 100 >= nowMin);
+        if (nextSlot) {
+          const isNow = parseStartMinutes(nextSlot.time) <= nowMin;
+          document.getElementById('nowTag').textContent = isNow ? 'NOW' : 'UP NEXT';
+          document.getElementById('nowText').textContent = `${nextSlot.time} • ${nextSlot.course} (${nextSlot.component})`;
+          nowBanner.classList.remove('hidden');
+        } else {
+          nowBanner.classList.add('hidden');
+        }
+      } else {
+        nowBanner.classList.add('hidden');
+      }
+
+      if (!slots.length) {
+        container.innerHTML = `
+          <div class="md:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-2">
+            <p class="text-sm font-semibold text-slate-700">${state.sessions.length ? 'No sessions scheduled for this date/filter.' : 'No timetable loaded yet.'}</p>
+            <p class="text-xs text-slate-500">${state.sessions.length ? 'Use the arrows or date picker to jump to a class day.' : 'Connect your Google Sheet in the Backend tab or click "Try Sample Data" above.'}</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = slots.map(s => {
+        const eff = effectiveStatus(s);
+        const badgeStyles = {
+          Present: 'bg-emerald-100 text-emerald-800',
+          Bunk: 'bg-rose-100 text-rose-800',
+          Cancelled: 'bg-slate-200 text-slate-700',
+          Holiday: 'bg-amber-100 text-amber-800',
+          Scheduled: 'bg-indigo-50 text-indigo-700'
+        };
+        const btnBase = 'status-btn flex-1 py-1.5 rounded-lg text-xs font-semibold border';
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">${escapeHtml(s.time)}</span>
+                  <span class="text-xs font-semibold text-slate-500">${escapeHtml(s.component)} • ${s.wtPts} wt-pts</span>
+                </div>
+                <h3 class="text-base font-bold text-slate-900 mt-1.5">${escapeHtml(s.course)}</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badgeStyles[eff] || badgeStyles.Scheduled}">${escapeHtml(eff)}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button data-row="${s.row}" data-setstatus="Present" class="${btnBase} ${s.status === 'Present' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'}">Present</button>
+              <button data-row="${s.row}" data-setstatus="Bunk" class="${btnBase} ${s.status === 'Bunk' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50'}">Bunk</button>
+              <button data-row="${s.row}" data-setstatus="Cancelled" class="${btnBase} ${s.status === 'Cancelled' ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">Cancel</button>
+              <button data-row="${s.row}" data-setstatus="Scheduled" class="status-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 text-slate-500 hover:bg-slate-100" title="Reset">↺</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function computeCourseStats() {
+      const map = new Map();
+      state.sessions.forEach(s => {
+        const eff = effectiveStatus(s);
+        if (eff === 'Cancelled' || eff === 'Holiday') return;
+        if (!map.has(s.course)) {
+          map.set(s.course, { course: s.course, totalPts: 0, presentPts: 0, bunkPts: 0, remainingPts: 0 });
+        }
+        const c = map.get(s.course);
+        const pts = Number(s.wtPts) || 0;
+        c.totalPts += pts;
+        if (eff === 'Present') c.presentPts += pts;
+        else if (eff === 'Bunk') c.bunkPts += pts;
+        else c.remainingPts += pts;
+      });
+      return Array.from(map.values()).map(c => {
+        const conducted = c.presentPts + c.bunkPts;
+        const currentPct = conducted > 0 ? (c.presentPts / conducted) * 100 : 100;
+        const maxPossiblePct = c.totalPts > 0 ? ((c.presentPts + c.remainingPts) / c.totalPts) * 100 : 100;
+        const safeBunk85 = Math.max(0, c.totalPts * 0.15 - c.bunkPts);
+        const safeBunk75 = Math.max(0, c.totalPts * 0.25 - c.bunkPts);
+        const standing = maxPossiblePct >= 85 ? 'Promoted' : (maxPossiblePct >= 75 ? 'Condonation' : 'Detained');
+        return { ...c, conducted, currentPct, maxPossiblePct, safeBunk85, safeBunk75, standing };
+      });
+    }
+
+    function renderCourses() {
+      const stats = computeCourseStats();
+      const cardsEl = document.getElementById('courseCards');
+      const pillsEl = document.getElementById('courseSummaryPills');
+
+      const promoted = stats.filter(c => c.standing === 'Promoted').length;
+      pillsEl.innerHTML = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">${promoted} / ${stats.length} on track ≥85%</span>`;
+
+      if (!stats.length) {
+        cardsEl.innerHTML = `<div class="md:col-span-3 bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">Connect your Google Sheet or load Sample Data to inspect per-course 85% / 75% standings.</div>`;
+      } else {
+        cardsEl.innerHTML = stats.map(c => {
+          const color = c.standing === 'Promoted' ? 'emerald' : (c.standing === 'Condonation' ? 'amber' : 'rose');
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900">${escapeHtml(c.course)}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-${color}-100 text-${color}-800">${c.standing}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="p-2.5 rounded-xl bg-slate-50">
+                  <p class="text-slate-500">Conducted %</p>
+                  <p class="text-base font-extrabold text-slate-900">${c.currentPct.toFixed(1)}%</p>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50">
+                  <p class="text-slate-500">Max Possible</p>
+                  <p class="text-base font-extrabold text-${color}-700">${c.maxPossiblePct.toFixed(1)}%</p>
+                </div>
+              </div>
+              <div class="text-xs text-slate-600 space-y-1">
+                <div class="flex justify-between"><span>Safe Bunk (≥85%):</span><strong class="text-emerald-700">${c.safeBunk85.toFixed(2)} wt-pts</strong></div>
+                <div class="flex justify-between"><span>Safe Bunk (≥75%):</span><strong class="text-amber-700">${c.safeBunk75.toFixed(2)} wt-pts</strong></div>
+                <div class="flex justify-between"><span>Bunked / Total:</span><strong>${c.bunkPts.toFixed(2)} / ${c.totalPts.toFixed(2)}</strong></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // Render Chart.js
+      const ctx = document.getElementById('coursesChart');
+      if (state.chart) { state.chart.destroy(); state.chart = null; }
+      if (stats.length && window.Chart) {
+        state.chart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: stats.map(s => s.course),
+            datasets: [
+              { label: 'Max Possible %', data: stats.map(s => Number(s.maxPossiblePct.toFixed(1))), backgroundColor: stats.map(s => s.maxPossiblePct >= 85 ? '#10b981' : (s.maxPossiblePct >= 75 ? '#f59e0b' : '#f43f5e')), borderRadius: 8 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      // Render Sudden Holidays
+      const holEl = document.getElementById('holidaysList');
+      if (!state.holidays.length) {
+        holEl.innerHTML = '<p class="text-xs text-slate-400">No sudden holidays logged yet.</p>';
+      } else {
+        holEl.innerHTML = state.holidays.map(h => `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900">
+            ${escapeHtml(h.date)} — ${escapeHtml(h.reason)}
+            <button data-delholiday="${escapeHtml(h.date)}" class="text-amber-700 hover:text-rose-700 font-bold ml-1" title="Remove">×</button>
+          </span>`).join('');
+      }
+    }
+
+    function renderTasks() {
+      const listEl = document.getElementById('tasksList');
+      const q = state.taskSearch.trim().toLowerCase();
+      let items = state.tasks.slice();
+      if (state.taskFilter === 'Pending') items = items.filter(t => t.status !== 'Completed');
+      if (state.taskFilter === 'Completed') items = items.filter(t => t.status === 'Completed');
+      if (state.taskFilter === 'High') items = items.filter(t => t.priority === 'High');
+      if (q) items = items.filter(t => (t.title + ' ' + t.course + ' ' + t.notes).toLowerCase().includes(q));
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No tasks match this view. Add one above to save to your Sheet and sync to Google Tasks.</div>`;
+        return;
+      }
+
+      const prioColors = { High: 'bg-rose-100 text-rose-800', Medium: 'bg-amber-100 text-amber-800', Low: 'bg-slate-100 text-slate-700' };
+      listEl.innerHTML = items.map(t => {
+        const done = t.status === 'Completed';
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-start justify-between gap-3 ${done ? 'opacity-70' : ''}">
+            <div class="flex items-start gap-3">
+              <button data-toggletask="${escapeHtml(t.id)}" class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center transition ${done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-brand-500'}">
+                ${done ? '✓' : ''}
+              </button>
+              <div class="space-y-1">
+                <p class="text-sm font-semibold ${done ? 'line-through text-slate-500' : 'text-slate-900'}">${escapeHtml(t.title)}</p>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  ${t.course ? `<span class="px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 font-semibold">${escapeHtml(t.course)}</span>` : ''}
+                  <span class="px-2 py-0.5 rounded-md font-semibold ${prioColors[t.priority] || prioColors.Medium}">${escapeHtml(t.priority)}</span>
+                  ${t.dueDate ? `<span class="text-slate-500 font-medium">Due ${escapeHtml(t.dueDate)} ${escapeHtml(t.dueTime || '')}</span>` : ''}
+                  ${t.googleTaskId ? `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">Google Tasks Synced</span>` : `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">Sheet / Local</span>`}
+                </div>
+                ${t.notes ? `<p class="text-xs text-slate-500">${escapeHtml(t.notes)}</p>` : ''}
+              </div>
+            </div>
+            <button data-deltask="${escapeHtml(t.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Delete task">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function renderMoments() {
+      const listEl = document.getElementById('momentsList');
+      const q = state.momentSearch.trim().toLowerCase();
+      let items = state.moments.slice();
+      if (state.momentFilterMood !== 'all') items = items.filter(m => m.mood === state.momentFilterMood);
+      if (q) items = items.filter(m => (m.title + ' ' + m.tag + ' ' + m.notes).toLowerCase().includes(q));
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No moments recorded yet. Capture your first highlight above!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(m => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                <span>${escapeHtml(m.date)}</span>
+                <span>•</span>
+                <span>${escapeHtml(m.time)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">${escapeHtml(m.mood)}</span>
+                ${m.tag ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(m.tag)}</span>` : ''}
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(m.title)}</h3>
+            </div>
+            <button data-delmoment="${escapeHtml(m.id)}" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Delete moment">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          ${m.notes ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(m.notes)}</p>` : ''}
+          ${m.photoUrl ? `<a href="${escapeHtml(m.photoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:underline">Open attached photo link →</a>` : ''}
+        </article>`).join('');
+    }
+
+    function renderBackendStats() {
+      document.getElementById('apiUrlInput').value = state.apiUrl;
+      document.getElementById('statSessions').textContent = state.sessions.length;
+      document.getElementById('statHolidays').textContent = state.holidays.length;
+      document.getElementById('statTasks').textContent = state.tasks.length;
+      document.getElementById('statMoments').textContent = state.moments.length;
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      ['attendance', 'courses', 'tasks', 'moments', 'backend'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tabName);
+      });
+      if (tabName === 'courses') renderCourses();
+    }
+
+    // ==================== EVENT WIRING ====================
+    function initEvents() {
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Header buttons
+      document.getElementById('btnQuickSync').addEventListener('click', fetchFromSheet);
+      document.getElementById('btnBannerSetup').addEventListener('click', () => switchTab('backend'));
+
+      const toggleSample = () => {
+        if (state.sampleMode) {
+          state.sampleMode = false;
+          state.sessions = []; state.holidays = []; state.tasks = []; state.moments = [];
+          renderAll();
+          showToast('Exited Sample Preview.', 'info');
+        } else {
+          const sample = buildSampleData();
+          state.sampleMode = true;
+          state.sessions = sample.sessions;
+          state.holidays = sample.holidays;
+          state.tasks = sample.tasks;
+          state.moments = sample.moments;
+          state.selectedDate = getTodayIso();
+          renderAll();
+          showToast('Sample Preview loaded. Connect your Sheet for real data.', 'info');
+        }
+      };
+      document.getElementById('btnSampleToggle').addEventListener('click', toggleSample);
+      document.getElementById('btnBannerSample').addEventListener('click', toggleSample);
+
+      // Attendance date navigation
+      document.getElementById('datePicker').addEventListener('change', e => {
+        if (e.target.value) { state.selectedDate = e.target.value; renderAttendance(); }
+      });
+      document.getElementById('btnPrevDay').addEventListener('click', () => { state.selectedDate = shiftDate(state.selectedDate, -1); renderAll(); });
+      document.getElementById('btnNextDay').addEventListener('click', () => { state.selectedDate = shiftDate(state.selectedDate, 1); renderAll(); });
+      document.getElementById('btnToday').addEventListener('click', () => { state.selectedDate = getTodayIso(); renderAll(); });
+      document.getElementById('btnJumpNow').addEventListener('click', () => {
+        document.getElementById('slotsList').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      // Slot filters
+      document.querySelectorAll('[data-slotfilter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.slotFilter = btn.dataset.slotfilter;
+          document.querySelectorAll('[data-slotfilter]').forEach(b => b.classList.toggle('active', b === btn));
+          renderAttendance();
+        });
+      });
+
+      // Single-slot status click (event delegation)
+      document.getElementById('slotsList').addEventListener('click', async e => {
+        const btn = e.target.closest('[data-setstatus]');
+        if (!btn) return;
+        const row = Number(btn.dataset.row);
+        const status = btn.dataset.setstatus;
+        const slot = state.sessions.find(s => Number(s.row) === row);
+        if (!slot) return;
+        slot.status = status;
+        renderAll();
+        showToast(`${slot.course} marked ${status}.`, 'success');
+        await postToSheet({ action: 'updateStatus', row, status });
+      });
+
+      // Bulk day Present / Bunk
+      const bulkMark = async status => {
+        const daySlots = state.sessions.filter(s => s.date === state.selectedDate);
+        if (!daySlots.length) return;
+        daySlots.forEach(s => s.status = status);
+        renderAll();
+        showToast(`All ${daySlots.length} slots marked ${status}.`, 'success');
+        await postToSheet({ action: 'bulkUpdateStatus', rows: daySlots.map(s => s.row), status });
+      };
+      document.getElementById('btnMarkAllPresent').addEventListener('click', () => bulkMark('Present'));
+      document.getElementById('btnMarkAllBunk').addEventListener('click', () => bulkMark('Bunk'));
+
+      // Toggle Sudden Holiday for selected date
+      document.getElementById('btnToggleHoliday').addEventListener('click', async () => {
+        const d = state.selectedDate;
+        if (isHoliday(d)) {
+          state.holidays = state.holidays.filter(h => h.date !== d);
+          renderAll();
+          showToast(`Removed sudden holiday for ${d}.`, 'info');
+          await postToSheet({ action: 'removeHoliday', date: d });
+        } else {
+          state.holidays.push({ date: d, reason: 'Sudden Holiday' });
+          renderAll();
+          showToast(`Marked ${d} as Sudden Holiday.`, 'warn');
+          await postToSheet({ action: 'addHoliday', date: d, reason: 'Sudden Holiday' });
+        }
+      });
+
+      // Add/Remove Holiday from Courses tab
+      document.getElementById('holidayForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const date = document.getElementById('holDate').value;
+        const reason = document.getElementById('holReason').value.trim();
+        if (!date || !reason) return;
+        if (!isHoliday(date)) state.holidays.push({ date, reason });
+        e.target.reset();
+        renderAll();
+        showToast(`Sudden holiday added: ${date}`, 'success');
+        await postToSheet({ action: 'addHoliday', date, reason });
+      });
+      document.getElementById('holidaysList').addEventListener('click', async e => {
+        const btn = e.target.closest('[data-delholiday]');
+        if (!btn) return;
+        const date = btn.dataset.delholiday;
+        state.holidays = state.holidays.filter(h => h.date !== date);
+        renderAll();
+        showToast(`Removed holiday ${date}.`, 'info');
+        await postToSheet({ action: 'removeHoliday', date });
+      });
+
+      // Tasks: Add, Toggle, Delete, Filter, Sync
+      document.getElementById('taskForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const task = {
+          id: 'T-' + Date.now(),
+          title: document.getElementById('taskTitle').value.trim(),
+          course: document.getElementById('taskCourse').value.trim(),
+          dueDate: document.getElementById('taskDueDate').value,
+          dueTime: document.getElementById('taskDueTime').value,
+          priority: document.getElementById('taskPriority').value,
+          status: 'Pending',
+          notes: document.getElementById('taskNotes').value.trim(),
+          googleTaskId: ''
+        };
+        if (!task.title) return;
+        state.tasks.unshift(task);
+        e.target.reset();
+        renderAll();
+        showToast('Task added! Syncing to Sheet & Google Tasks...', 'success');
+        const res = await postToSheet({ action: 'addTask', ...task });
+        if (res && res.ok && res.tasks) {
+          state.tasks = res.tasks;
+          renderAll();
+          showToast(res.googleTaskId ? 'Synced to Sheet & Google Tasks!' : 'Saved to Sheet (enable Tasks API for Google Tasks).', 'success');
+        }
+      });
+
+      document.getElementById('tasksList').addEventListener('click', async e => {
+        const toggleBtn = e.target.closest('[data-toggletask]');
+        if (toggleBtn) {
+          const id = toggleBtn.dataset.toggletask;
+          const t = state.tasks.find(x => x.id === id);
+          if (!t) return;
+          t.status = t.status === 'Completed' ? 'Pending' : 'Completed';
+          renderAll();
+          await postToSheet({ action: 'toggleTask', id, status: t.status });
+          return;
+        }
+        const delBtn = e.target.closest('[data-deltask]');
+        if (delBtn) {
+          const id = delBtn.dataset.deltask;
+          state.tasks = state.tasks.filter(x => x.id !== id);
+          renderAll();
+          showToast('Task deleted.', 'info');
+          await postToSheet({ action: 'deleteTask', id });
+        }
+      });
+
+      document.querySelectorAll('.task-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.taskFilter = btn.dataset.taskfilter;
+          document.querySelectorAll('.task-filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderTasks();
+        });
+      });
+      document.getElementById('taskSearch').addEventListener('input', e => { state.taskSearch = e.target.value; renderTasks(); });
+      document.getElementById('btnPullTasks').addEventListener('click', async () => {
+        if (!state.apiUrl) { showToast('Connect your Sheet URL first.', 'warn'); return; }
+        showToast('Syncing Sheet ↔ Google Tasks...', 'info');
+        const res = await postToSheet({ action: 'syncTasks' });
+        if (res && res.ok && res.tasks) {
+          state.tasks = res.tasks;
+          renderAll();
+          showToast('Tasks synced with Google Tasks!', 'success');
+        }
+      });
+
+      // Moments: Mood chips, Add, Delete, Filter
+      document.querySelectorAll('.mood-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.momentMood = btn.dataset.mood;
+          document.querySelectorAll('.mood-chip').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+      document.getElementById('momentForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const moment = {
+          id: 'M-' + Date.now(),
+          date: document.getElementById('momDate').value,
+          time: document.getElementById('momTime').value,
+          title: document.getElementById('momTitle').value.trim(),
+          mood: state.momentMood,
+          tag: document.getElementById('momTag').value.trim(),
+          notes: document.getElementById('momNotes').value.trim(),
+          photoUrl: document.getElementById('momPhoto').value.trim()
+        };
+        if (!moment.title) return;
+        state.moments.unshift(moment);
+        e.target.reset();
+        document.getElementById('momDate').value = getTodayIso();
+        document.getElementById('momTime').value = getNowTime();
+        renderAll();
+        showToast('Moment saved!', 'success');
+        await postToSheet({ action: 'addMoment', ...moment });
+      });
+      document.getElementById('momentsList').addEventListener('click', async e => {
+        const delBtn = e.target.closest('[data-delmoment]');
+        if (!delBtn) return;
+        const id = delBtn.dataset.delmoment;
+        state.moments = state.moments.filter(m => m.id !== id);
+        renderAll();
+        showToast('Moment removed.', 'info');
+        await postToSheet({ action: 'deleteMoment', id });
+      });
+      document.getElementById('momFilterMood').addEventListener('change', e => { state.momentFilterMood = e.target.value; renderMoments(); });
+      document.getElementById('momSearch').addEventListener('input', e => { state.momentSearch = e.target.value; renderMoments(); });
+
+      // Backend connect / disconnect / copy script
+      document.getElementById('backendForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const url = document.getElementById('apiUrlInput').value.trim();
+        if (!url.startsWith('https://')) { showToast('Enter a valid https:// Apps Script URL.', 'error'); return; }
+        state.apiUrl = url;
+        saveConfig();
+        await fetchFromSheet();
+      });
+      document.getElementById('btnDisconnect').addEventListener('click', () => {
+        state.apiUrl = '';
+        saveConfig();
+        state.sessions = []; state.holidays = []; state.tasks = []; state.moments = [];
+        renderAll();
+        showToast('Disconnected from Google Sheet.', 'info');
+      });
+      document.getElementById('btnCopyScript').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(APPS_SCRIPT_TEMPLATE);
+          showToast('Code.gs copied to clipboard!', 'success');
+        } catch (err) {
+          const ta = document.createElement('textarea');
+          ta.value = APPS_SCRIPT_TEMPLATE;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('Code.gs copied!', 'success');
+        }
+      });
+    }
+
+    // ==================== BOOT ====================
+    function startClock() {
+      const update = () => {
+        document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      };
+      update();
+      setInterval(update, 30000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('appsScriptCode').textContent = APPS_SCRIPT_TEMPLATE;
+      document.getElementById('momDate').value = getTodayIso();
+      document.getElementById('momTime').value = getNowTime();
+      document.getElementById('taskDueDate').value = getTodayIso();
+      loadConfig();
+      initEvents();
+      startClock();
+      renderAll();
+      if (state.apiUrl) fetchFromSheet();
+    });
+  </script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KLU Personal Hub — Attendance, Timetable, Tasks & Moments</title>
+  <title>KLU Personal Hub — Attendance, Timetable, Calendar, Tasks & Moments</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -53,12 +53,22 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="btnQuickSync" class="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <a href="https://newerp.kluniversity.in/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-2 sm:py-1.5 text-xs font-semibold rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition" title="Open KL University ERP">
+          <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+          <span>KL ERP</span>
+          <i data-lucide="external-link" class="w-3 h-3 opacity-70"></i>
+        </a>
+        <a href="https://lms.kluniversity.in/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-2 sm:py-1.5 text-xs font-semibold rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 transition" title="Open KL University LMS">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>KL LMS</span>
+          <i data-lucide="external-link" class="w-3 h-3 opacity-70"></i>
+        </a>
+        <button id="btnQuickSync" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span>Sync</span>
         </button>
-        <button id="btnSampleToggle" class="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition">
+        <button id="btnSampleToggle" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           <span id="sampleToggleLabel">Try Sample Data</span>
         </button>
@@ -73,6 +83,9 @@
         </button>
         <button data-tab="timetable" class="tab-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
           <i data-lucide="table-2" class="w-4 h-4"></i> Timetable
+        </button>
+        <button data-tab="calendar" class="tab-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i> Calendar &amp; Exams
         </button>
         <button data-tab="courses" class="tab-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
           <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Courses (85%/75%)
@@ -200,6 +213,47 @@
       </div>
 
       <div id="timetableContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3: ACADEMIC CALENDAR, HOLIDAYS & EXAMS ==================== -->
+    <section id="view-calendar" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Academic Calendar, Holidays &amp; Exams</h2>
+            <p class="text-xs text-slate-500">KL University 2026–27 Even Semester • Active Regular Classes: Dec 22, 2026 – Apr 10, 2027</p>
+          </div>
+          <div id="nextEventBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 border border-brand-200 text-xs font-semibold text-brand-700"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+          <button data-calfilter="all" class="cal-filter-btn pill-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">All Events</button>
+          <button data-calfilter="holiday" class="cal-filter-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Holidays</button>
+          <button data-calfilter="exam" class="cal-filter-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Exams</button>
+          <button data-calfilter="milestone" class="cal-filter-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Milestones</button>
+          <button data-calfilter="sudden" class="cal-filter-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Sudden Holidays</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-amber-700">Official Holidays</p>
+          <p class="text-lg font-extrabold text-slate-900 mt-0.5">6 Breaks</p>
+          <p class="text-xs text-slate-500">Christmas, Pongal, Republic Day, Sivarathri, Ramzan, Ugadi</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-rose-700">Exam Windows</p>
+          <p class="text-lg font-extrabold text-slate-900 mt-0.5">4 Cycles</p>
+          <p class="text-xs text-slate-500">SEM IN-1, Lab In-Sem, SEM IN-2, SEM End Theory &amp; Lab</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-purple-700">CRT Schedule</p>
+          <p class="text-lg font-extrabold text-slate-900 mt-0.5">Wed &amp; Thu</p>
+          <p class="text-xs text-slate-500">4 blocks/day (100% wt) • Lunch 12:50–13:50 • Excl. Ramzan &amp; Ugadi</p>
+        </div>
+      </div>
+
+      <div id="calendarList" class="space-y-2.5"></div>
     </section>
 
     <!-- ==================== TAB 3: COURSES (PER-COURSE ONLY + WHAT-IF) ==================== -->
@@ -370,31 +424,35 @@
     </section>
   </main>
 
-  <!-- Mobile Fixed Bottom Navigation Bar (6 tabs) -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-1 py-1.5 grid grid-cols-6 gap-0.5 shadow-lg" aria-label="Mobile navigation">
-    <button data-tab="attendance" class="mob-tab-btn active flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-500">
+  <!-- Mobile Fixed Bottom Navigation Bar (7 tabs) -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-0.5 py-1.5 grid grid-cols-7 gap-0.5 shadow-lg" aria-label="Mobile navigation">
+    <button data-tab="attendance" class="mob-tab-btn active flex flex-col items-center justify-center py-1 rounded-lg text-[9px] font-semibold text-slate-500">
       <i data-lucide="calendar-clock" class="w-4 h-4 mb-0.5"></i>
       <span>Attend</span>
     </button>
-    <button data-tab="timetable" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-500">
+    <button data-tab="timetable" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-lg text-[9px] font-semibold text-slate-500">
       <i data-lucide="table-2" class="w-4 h-4 mb-0.5"></i>
       <span>Table</span>
     </button>
-    <button data-tab="courses" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-500">
+    <button data-tab="calendar" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-lg text-[9px] font-semibold text-slate-500">
+      <i data-lucide="calendar-days" class="w-4 h-4 mb-0.5"></i>
+      <span>Cal</span>
+    </button>
+    <button data-tab="courses" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-lg text-[9px] font-semibold text-slate-500">
       <i data-lucide="bar-chart-3" class="w-4 h-4 mb-0.5"></i>
       <span>Courses</span>
     </button>
-    <button data-tab="tasks" class="mob-tab-btn relative flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-500">
+    <button data-tab="tasks" class="mob-tab-btn relative flex flex-col items-center justify-center py-1 rounded-lg text-[9px] font-semibold text-slate-500">
       <i data-lucide="check-square" class="w-4 h-4 mb-0.5"></i>
       <span>Tasks</span>
-      <span id="mobTaskBadge" class="hidden absolute top-0.5 right-1 px-1 min-w-[15px] text-center text-[9px] font-bold rounded-full bg-brand-600 text-white">0</span>
+      <span id="mobTaskBadge" class="hidden absolute top-0.5 right-0.5 px-1 min-w-[14px] text-center text-[8px] font-bold rounded-full bg-brand-600 text-white">0</span>
     </button>
-    <button data-tab="moments" class="mob-tab-btn relative flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-500">
+    <button data-tab="moments" class="mob-tab-btn relative flex flex-col items-center justify-center py-1 rounded-lg text-[9px] font-semibold text-slate-500">
       <i data-lucide="heart" class="w-4 h-4 mb-0.5"></i>
       <span>Moments</span>
-      <span id="mobMomentBadge" class="hidden absolute top-0.5 right-1 px-1 min-w-[15px] text-center text-[9px] font-bold rounded-full bg-rose-600 text-white">0</span>
+      <span id="mobMomentBadge" class="hidden absolute top-0.5 right-0.5 px-1 min-w-[14px] text-center text-[8px] font-bold rounded-full bg-rose-600 text-white">0</span>
     </button>
-    <button data-tab="backend" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-500">
+    <button data-tab="backend" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-lg text-[9px] font-semibold text-slate-500">
       <i data-lucide="database" class="w-4 h-4 mb-0.5"></i>
       <span>Sheet</span>
     </button>
@@ -671,16 +729,34 @@ function jsonOut(obj) {
       };
     }
 
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwGjng1G1QEzPXFZ52BU9MkhwtlSnxU1WNpKUCDSG7g8Uz8OkH9jxHUgIoufzmjK7b5oA/exec';
     const STORAGE_KEY = 'klu_hub_config_v2';
     const DAYS_ORDER = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const ACADEMIC_CALENDAR = [
+      { start: '2026-12-22', end: '2026-12-22', label: 'Dec 22, 2026', title: 'Commencement of Classwork (Even Sem)', category: 'milestone', impact: 'Classes Start', notes: 'First active day of regular classes' },
+      { start: '2026-12-25', end: '2026-12-25', label: 'Dec 25, 2026', title: 'Christmas', category: 'holiday', impact: 'No Classes', notes: 'Friday excluded from Daily_Log' },
+      { start: '2027-01-11', end: '2027-01-16', label: 'Jan 11 – Jan 16, 2027', title: 'KLEF Pongal Holidays', category: 'holiday', impact: 'No Classes', notes: '6 days excluded' },
+      { start: '2027-01-26', end: '2027-01-26', label: 'Jan 26, 2027', title: 'Republic Day (KLEF Social Service)', category: 'holiday', impact: 'No Classes', notes: 'Tuesday excluded' },
+      { start: '2027-02-08', end: '2027-02-13', label: 'Feb 8 – Feb 13, 2027', title: 'SEM IN-1 Exams', category: 'exam', impact: 'No Classes', notes: '1 full week excluded' },
+      { start: '2027-03-06', end: '2027-03-06', label: 'Mar 6, 2027', title: 'Maha Sivarathri', category: 'holiday', impact: 'No Classes', notes: 'Saturday excluded' },
+      { start: '2027-03-10', end: '2027-03-10', label: 'Mar 10, 2027', title: 'Ramzan (Id-ul-Fitr)', category: 'holiday', impact: 'No Classes', notes: 'Wednesday (CRT excluded)' },
+      { start: '2027-03-12', end: '2027-03-13', label: 'Mar 12 – Mar 13, 2027', title: 'Cultural Immersion Week', category: 'milestone', impact: 'No Classes', notes: 'Friday & Saturday excluded' },
+      { start: '2027-03-15', end: '2027-03-20', label: 'Mar 15 – Mar 20, 2027', title: 'Lab In-Sem Exams', category: 'exam', impact: 'Classes Present', notes: 'Regular classes remain active in Daily_Log' },
+      { start: '2027-03-26', end: '2027-03-26', label: 'Mar 26, 2027', title: 'Good Friday (Optional Holiday)', category: 'holiday', impact: 'Classes Present', notes: 'Regular classes remain active in Daily_Log' },
+      { start: '2027-04-07', end: '2027-04-07', label: 'Apr 7, 2027', title: 'Ugadi', category: 'holiday', impact: 'No Classes', notes: 'Wednesday (CRT excluded)' },
+      { start: '2027-04-10', end: '2027-04-10', label: 'Apr 10, 2027', title: 'Last Scheduled Regular Class Day', category: 'milestone', impact: 'Classes End', notes: 'Final day of regular classes in Daily_Log' },
+      { start: '2027-04-12', end: '2027-04-17', label: 'Apr 12 – Apr 17, 2027', title: 'SEM IN-2 Exams', category: 'exam', impact: 'No Classes', notes: 'Last Instruction Day: Apr 14; Ambedkar Jayanthi: Apr 14; Sri Ramanavami: Apr 15' },
+      { start: '2027-04-19', end: '2027-05-02', label: 'Apr 19 – May 2, 2027', title: 'SEM End Theory & Lab Exams', category: 'exam', impact: 'No Classes', notes: 'End-of-semester examinations' }
+    ];
     const state = {
-      apiUrl: '',
+      apiUrl: DEFAULT_API_URL,
       sampleMode: false,
       activeTab: 'attendance',
       selectedDate: getTodayIso(),
       slotFilter: 'all',
       ttDay: 'all',
       ttCourse: 'all',
+      calFilter: 'all',
       taskFilter: 'all',
       taskSearch: '',
       momentMood: 'Great',
@@ -717,10 +793,14 @@ function jsonOut(obj) {
       return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
     function loadConfig() {
-      try { const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); if (saved.apiUrl) state.apiUrl = saved.apiUrl; } catch (e) {}
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (saved.disconnected) state.apiUrl = '';
+        else state.apiUrl = saved.apiUrl || DEFAULT_API_URL;
+      } catch (e) { state.apiUrl = DEFAULT_API_URL; }
     }
-    function saveConfig() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ apiUrl: state.apiUrl })); } catch (e) {}
+    function saveConfig(disconnected = false) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ apiUrl: state.apiUrl, disconnected })); } catch (e) {}
     }
     function showToast(msg, type = 'info') {
       const box = document.getElementById('toastBox');
@@ -796,6 +876,7 @@ function jsonOut(obj) {
       document.getElementById('datePicker').value = state.selectedDate;
       renderAttendance();
       renderTimetable();
+      renderCalendar();
       renderCourses(false);
       renderTasks();
       renderMoments();
@@ -972,6 +1053,65 @@ function jsonOut(obj) {
       container.innerHTML = sections || `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No timetable blocks match this day/course filter.</div>`;
     }
 
+    function renderCalendar() {
+      const container = document.getElementById('calendarList');
+      const nextEl = document.getElementById('nextEventBadge');
+      const today = getTodayIso();
+
+      const suddenItems = (state.holidays || []).map(h => ({
+        start: h.date,
+        end: h.date,
+        label: formatHumanDate(h.date),
+        title: h.reason || 'Sudden Holiday',
+        category: 'sudden',
+        impact: 'Auto-Excluded',
+        notes: 'Logged in Sheet Sudden Holidays (excluded from attendance denominator)'
+      }));
+
+      const allEvents = [...ACADEMIC_CALENDAR, ...suddenItems].sort((a, b) => a.start.localeCompare(b.start));
+      const upcoming = allEvents.find(ev => ev.end >= today);
+      if (upcoming) {
+        const diffDays = Math.ceil((new Date(upcoming.start + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
+        const whenTxt = diffDays <= 0 ? 'Happening now' : (diffDays === 1 ? 'Tomorrow' : `In ${diffDays} days`);
+        nextEl.innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5"></i><span>Next: <strong>${escapeHtml(upcoming.title)}</strong> (${whenTxt})</span>`;
+      } else {
+        nextEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Semester calendar complete</span>`;
+      }
+
+      const filtered = state.calFilter === 'all' ? allEvents : allEvents.filter(ev => ev.category === state.calFilter);
+      if (!filtered.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No ${state.calFilter === 'sudden' ? 'sudden holidays logged yet.' : 'events match this filter.'}</div>`;
+        return;
+      }
+
+      const catBadge = {
+        holiday: 'bg-amber-100 text-amber-800',
+        exam: 'bg-rose-100 text-rose-800',
+        milestone: 'bg-indigo-100 text-indigo-800',
+        sudden: 'bg-orange-100 text-orange-800'
+      };
+      const catLabel = { holiday: 'Holiday', exam: 'Exam', milestone: 'Milestone', sudden: 'Sudden Holiday' };
+
+      container.innerHTML = filtered.map(ev => {
+        const isPast = ev.end < today;
+        const isCurrent = ev.start <= today && ev.end >= today;
+        return `
+          <div class="bg-white rounded-2xl border ${isCurrent ? 'border-brand-400 ring-1 ring-brand-200' : 'border-slate-200'} p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${isPast ? 'opacity-65' : ''}">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-mono font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">${escapeHtml(ev.label)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${catBadge[ev.category] || 'bg-slate-100 text-slate-700'}">${catLabel[ev.category] || ev.category}</span>
+                ${isCurrent ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-600 text-white uppercase">Active</span>' : ''}
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(ev.title)}</h3>
+              <p class="text-xs text-slate-500">${escapeHtml(ev.notes)}</p>
+            </div>
+            <span class="self-start sm:self-center shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${ev.impact === 'No Classes' || ev.impact === 'Auto-Excluded' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}">${escapeHtml(ev.impact)}</span>
+          </div>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
     function computeCourseStats() {
       const map = new Map();
       state.sessions.forEach(s => {
@@ -1144,7 +1284,7 @@ function jsonOut(obj) {
     function switchTab(tabName) {
       state.activeTab = tabName;
       document.querySelectorAll('.tab-btn, .mob-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
-      ['attendance', 'timetable', 'courses', 'tasks', 'moments', 'backend'].forEach(t => {
+      ['attendance', 'timetable', 'calendar', 'courses', 'tasks', 'moments', 'backend'].forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tabName);
       });
       if (tabName === 'courses') renderCourses(true);
@@ -1196,6 +1336,13 @@ function jsonOut(obj) {
         });
       });
       document.getElementById('ttCourseFilter').addEventListener('change', e => { state.ttCourse = e.target.value; renderTimetable(); });
+      document.querySelectorAll('.cal-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.calFilter = btn.dataset.calfilter;
+          document.querySelectorAll('.cal-filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderCalendar();
+        });
+      });
 
       document.getElementById('slotsList').addEventListener('click', async e => {
         const btn = e.target.closest('[data-setstatus]');
@@ -1299,7 +1446,7 @@ function jsonOut(obj) {
         state.apiUrl = url; saveConfig(); await fetchFromSheet();
       });
       document.getElementById('btnDisconnect').addEventListener('click', () => {
-        state.apiUrl = ''; saveConfig(); state.simExtraBunks = {};
+        state.apiUrl = ''; saveConfig(true); state.simExtraBunks = {};
         state.sessions = []; state.timetable = []; state.holidays = []; state.tasks = []; state.moments = [];
         renderAll(); showToast('Disconnected from Google Sheet.', 'info');
       });

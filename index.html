@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KLU Personal Hub — Attendance, Tasks & Moments</title>
+  <title>KLU Personal Hub — Attendance, Timetable, Tasks & Moments</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -15,9 +15,7 @@
       theme: {
         extend: {
           fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' }
-          }
+          colors: { brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' } }
         }
       }
     };
@@ -26,7 +24,6 @@
     body { font-family: 'Inter', system-ui, sans-serif; }
     .tab-btn.active { background: #4f46e5; color: #ffffff; box-shadow: 0 1px 3px rgba(79,70,229,0.3); }
     .mob-tab-btn.active { color: #4f46e5; }
-    .mob-tab-btn.active .mob-dot { opacity: 1; }
     .pill-btn.active { background: #0f172a; color: #ffffff; }
     .mood-chip.active { background: #4f46e5; color: #ffffff; border-color: #4f46e5; }
     .status-btn { transition: all 140ms ease; }
@@ -69,24 +66,27 @@
     </div>
 
     <!-- Desktop Navigation Tabs -->
-    <div class="hidden sm:block max-w-6xl mx-auto px-4 pb-2.5">
-      <nav class="flex items-center gap-1.5" aria-label="Main views">
-        <button data-tab="attendance" class="tab-btn active inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+    <div class="hidden sm:block max-w-6xl mx-auto px-4 pb-2.5 overflow-x-auto">
+      <nav class="flex items-center gap-1.5 min-w-max" aria-label="Main views">
+        <button data-tab="attendance" class="tab-btn active inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
           <i data-lucide="calendar-clock" class="w-4 h-4"></i> Attendance
         </button>
-        <button data-tab="courses" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+        <button data-tab="timetable" class="tab-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          <i data-lucide="table-2" class="w-4 h-4"></i> Timetable
+        </button>
+        <button data-tab="courses" class="tab-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
           <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Courses (85%/75%)
         </button>
-        <button data-tab="tasks" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+        <button data-tab="tasks" class="tab-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
           <i data-lucide="check-square" class="w-4 h-4"></i> Tasks
           <span id="navTaskBadge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700">0</span>
         </button>
-        <button data-tab="moments" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+        <button data-tab="moments" class="tab-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
           <i data-lucide="heart" class="w-4 h-4"></i> Moments
           <span id="navMomentBadge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700">0</span>
         </button>
-        <button data-tab="backend" class="tab-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
-          <i data-lucide="database" class="w-4 h-4"></i> Sheet Backend &amp; GitHub
+        <button data-tab="backend" class="tab-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          <i data-lucide="database" class="w-4 h-4"></i> Backend
         </button>
       </nav>
     </div>
@@ -95,14 +95,14 @@
   <!-- Main Container -->
   <main class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-5 space-y-4 sm:space-y-5">
 
-    <!-- Connection Banner (hidden once connected; slim in sample mode) -->
+    <!-- Connection Banner -->
     <section id="connectBanner" class="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-sky-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="space-y-1">
         <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-indigo-700">
           <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Separate Database Architecture
         </div>
         <h2 class="text-sm sm:text-base font-bold text-slate-900">Your Google Sheet is the private database — zero personal data is stored here</h2>
-        <p class="text-xs sm:text-sm text-slate-600">Connect your Apps Script Web App URL to sync your real timetable, push Tasks to Google Tasks, and save Moments.</p>
+        <p class="text-xs sm:text-sm text-slate-600">Connect your Apps Script Web App URL to sync your real timetable, room numbers, attendance, Google Tasks, and Moments.</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
         <button id="btnBannerSetup" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">Connect Google Sheet</button>
@@ -155,7 +155,6 @@
         </div>
       </div>
 
-      <!-- NOW / UP NEXT Banner -->
       <div id="nowBanner" class="hidden rounded-2xl border border-brand-200 bg-brand-50/70 p-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <span class="px-2 py-0.5 rounded-md bg-brand-600 text-white text-[11px] font-bold uppercase tracking-wide" id="nowTag">NOW</span>
@@ -167,7 +166,43 @@
       <div id="slotsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- ==================== TAB 2: COURSES (PER-COURSE ONLY + WHAT-IF) ==================== -->
+    <!-- ==================== TAB 2: WEEKLY TIMETABLE ==================== -->
+    <section id="view-timetable" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Weekly Class &amp; CRT Timetable</h2>
+            <p class="text-xs text-slate-500">All weekly slots with exact times, component weights, sections, and room numbers loaded from your Sheet's <code class="px-1 rounded bg-slate-100">Timetable</code> tab.</p>
+          </div>
+          <select id="ttCourseFilter" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white text-slate-700">
+            <option value="all">All Courses</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+          <button data-ttday="all" class="tt-day-btn pill-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">All Week</button>
+          <button data-ttday="Mon" class="tt-day-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Mon</button>
+          <button data-ttday="Tue" class="tt-day-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Tue</button>
+          <button data-ttday="Wed" class="tt-day-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Wed</button>
+          <button data-ttday="Thu" class="tt-day-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Thu</button>
+          <button data-ttday="Fri" class="tt-day-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Fri</button>
+          <button data-ttday="Sat" class="tt-day-btn pill-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Sat</button>
+        </div>
+
+        <!-- Component Weight Legend -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-[11px] font-semibold">
+          <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800">L — Lecture (100%)</span>
+          <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">T — Tutorial (100%)</span>
+          <span class="px-2 py-0.5 rounded-md bg-teal-100 text-teal-800">P — Practical (50%)</span>
+          <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">S — Skilling (25%)</span>
+          <span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-800">CRT — 100% (Lunch Break: Slot 7, 12:50–13:50)</span>
+        </div>
+      </div>
+
+      <div id="timetableContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3: COURSES (PER-COURSE ONLY + WHAT-IF) ==================== -->
     <section id="view-courses" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -182,10 +217,8 @@
         </div>
       </div>
 
-      <!-- Per-course cards with built-in What-If Bunk Simulator -->
       <div id="courseCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-      <!-- Sudden Holidays Manager -->
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
         <div>
           <h3 class="text-sm font-bold text-slate-900">Sudden / Unplanned Holidays</h3>
@@ -200,7 +233,7 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: TASKS -> SHEET -> GOOGLE TASKS ==================== -->
+    <!-- ==================== TAB 4: TASKS -> SHEET -> GOOGLE TASKS ==================== -->
     <section id="view-tasks" class="hidden space-y-5">
       <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 text-xs sm:text-sm text-emerald-900 font-medium">
@@ -245,7 +278,7 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: MOMENTS ==================== -->
+    <!-- ==================== TAB 5: MOMENTS ==================== -->
     <section id="view-moments" class="hidden space-y-5">
       <form id="momentForm" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-1">
@@ -302,7 +335,7 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 5: SHEET BACKEND & GITHUB ==================== -->
+    <!-- ==================== TAB 6: SHEET BACKEND & GITHUB ==================== -->
     <section id="view-backend" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
         <div>
@@ -314,42 +347,19 @@
           <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold transition">Save &amp; Sync</button>
           <button type="button" id="btnDisconnect" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">Disconnect</button>
         </form>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] text-slate-500 font-medium">Sessions Loaded</p><p id="statSessions" class="text-lg font-bold text-slate-900">0</p></div>
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] text-slate-500 font-medium">Sudden Holidays</p><p id="statHolidays" class="text-lg font-bold text-slate-900">0</p></div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-1">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] text-slate-500 font-medium">Sessions</p><p id="statSessions" class="text-lg font-bold text-slate-900">0</p></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] text-slate-500 font-medium">Timetable</p><p id="statTimetable" class="text-lg font-bold text-slate-900">0</p></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] text-slate-500 font-medium">Holidays</p><p id="statHolidays" class="text-lg font-bold text-slate-900">0</p></div>
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] text-slate-500 font-medium">Tasks</p><p id="statTasks" class="text-lg font-bold text-slate-900">0</p></div>
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><p class="text-[11px] text-slate-500 font-medium">Moments</p><p id="statMoments" class="text-lg font-bold text-slate-900">0</p></div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-2.5">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> 2. Google Sheet + Tasks API Setup</h3>
-          <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1.5 leading-relaxed">
-            <li>Open your Google Sheet → <strong>Extensions → Apps Script</strong>.</li>
-            <li>In the left sidebar next to <strong>Services</strong>, click <strong>+</strong>, choose <strong>Tasks API</strong>, and click <strong>Add</strong>.</li>
-            <li>Replace <code class="bg-slate-100 px-1 rounded">Code.gs</code> with the script below and click <strong>Save</strong>.</li>
-            <li>Click <strong>Deploy → New deployment → Web app</strong> (Execute as <strong>Me</strong>, Who has access <strong>Anyone</strong>) and copy the Web App URL.</li>
-            <li><em>Optional:</em> Add an <strong>On edit</strong> trigger for <code class="bg-slate-100 px-1 rounded">syncSheetToGoogleTasks</code> so manual Sheet edits sync to Google Tasks.</li>
-          </ol>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-2.5">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="github" class="w-4 h-4 text-slate-800"></i> 3. Update Your GitHub Pages Site</h3>
-          <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1.5 leading-relaxed">
-            <li>Download this upgraded HTML file and rename it to <code class="bg-slate-100 px-1 rounded">index.html</code>.</li>
-            <li>Upload it to your <code class="bg-slate-100 px-1 rounded">klu-personal-hub</code> repository on <code class="bg-slate-100 px-1 rounded">main</code> to replace the previous version.</li>
-            <li>GitHub Pages automatically rebuilds your live site in ~1 minute.</li>
-            <li>Open your live URL on mobile and tap <strong>Add to Home Screen</strong> to use it like a native app.</li>
-          </ol>
         </div>
       </div>
 
       <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-sm">
         <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-white">Code.gs</span>
-            <span class="hidden sm:inline text-[11px] text-slate-400">Attendance + Holidays + Tasks (Google Tasks API) + Moments</span>
+            <span class="text-xs font-bold text-white">Code.gs (Updated — Timezone-Proof + Timetable)</span>
           </div>
           <button id="btnCopyScript" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Code.gs
@@ -360,11 +370,15 @@
     </section>
   </main>
 
-  <!-- Mobile Fixed Bottom Navigation Bar -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-1 py-1.5 grid grid-cols-5 gap-0.5 shadow-lg" aria-label="Mobile navigation">
+  <!-- Mobile Fixed Bottom Navigation Bar (6 tabs) -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-1 py-1.5 grid grid-cols-6 gap-0.5 shadow-lg" aria-label="Mobile navigation">
     <button data-tab="attendance" class="mob-tab-btn active flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-500">
       <i data-lucide="calendar-clock" class="w-4 h-4 mb-0.5"></i>
       <span>Attend</span>
+    </button>
+    <button data-tab="timetable" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-500">
+      <i data-lucide="table-2" class="w-4 h-4 mb-0.5"></i>
+      <span>Table</span>
     </button>
     <button data-tab="courses" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-500">
       <i data-lucide="bar-chart-3" class="w-4 h-4 mb-0.5"></i>
@@ -373,27 +387,27 @@
     <button data-tab="tasks" class="mob-tab-btn relative flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-500">
       <i data-lucide="check-square" class="w-4 h-4 mb-0.5"></i>
       <span>Tasks</span>
-      <span id="mobTaskBadge" class="hidden absolute top-0.5 right-2 px-1 min-w-[16px] text-center text-[9px] font-bold rounded-full bg-brand-600 text-white">0</span>
+      <span id="mobTaskBadge" class="hidden absolute top-0.5 right-1 px-1 min-w-[15px] text-center text-[9px] font-bold rounded-full bg-brand-600 text-white">0</span>
     </button>
     <button data-tab="moments" class="mob-tab-btn relative flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-500">
       <i data-lucide="heart" class="w-4 h-4 mb-0.5"></i>
       <span>Moments</span>
-      <span id="mobMomentBadge" class="hidden absolute top-0.5 right-2 px-1 min-w-[16px] text-center text-[9px] font-bold rounded-full bg-rose-600 text-white">0</span>
+      <span id="mobMomentBadge" class="hidden absolute top-0.5 right-1 px-1 min-w-[15px] text-center text-[9px] font-bold rounded-full bg-rose-600 text-white">0</span>
     </button>
     <button data-tab="backend" class="mob-tab-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-slate-500">
       <i data-lucide="database" class="w-4 h-4 mb-0.5"></i>
-      <span>Backend</span>
+      <span>Sheet</span>
     </button>
   </nav>
 
-  <!-- Toast Container -->
   <div id="toastBox" class="fixed bottom-20 sm:bottom-4 right-4 z-50 space-y-2 max-w-xs w-full pointer-events-none"></div>
 
   <script>
-    const APPS_SCRIPT_TEMPLATE = `// KLU Personal Hub — Google Sheets + Google Tasks Backend (Code.gs)
+    const APPS_SCRIPT_TEMPLATE = `// KLU Personal Hub — Google Sheets + Google Tasks Backend (Code.gs v2)
 // Prerequisite: In Apps Script sidebar -> Services (+) -> Add "Tasks API"
 
 const SHEET_DAILY = 'Daily_Log';
+const SHEET_TIMETABLE = 'Timetable';
 const SHEET_HOLIDAYS = 'Holidays_&_Exams';
 const SHEET_TASKS = 'Tasks';
 const SHEET_MOMENTS = 'Moments';
@@ -403,6 +417,7 @@ function doGet() {
   return jsonOut({
     ok: true,
     sessions: readDailyLog_(ss),
+    timetable: readTimetable_(ss),
     holidays: readSuddenHolidays_(ss),
     tasks: readTasks_(ss),
     moments: readMoments_(ss)
@@ -546,14 +561,54 @@ function syncSheetToGoogleTasks() {
 function readDailyLog_(ss) {
   const sh = ss.getSheetByName(SHEET_DAILY);
   if (!sh) return [];
-  const data = sh.getDataRange().getValues(), out = [];
+  const data = sh.getDataRange().getValues();
+  const disp = sh.getDataRange().getDisplayValues();
+  const out = [];
   for (let r = 1; r < data.length; r++) {
-    const dateStr = formatDateVal_(data[r][0]);
+    const rawDisp = String(disp[r][0] || '').trim();
+    const dateStr = /^\\d{4}-\\d{2}-\\d{2}$/.test(rawDisp) ? rawDisp : formatDateVal_(data[r][0]);
     if (!dateStr) continue;
-    out.push({ row: r + 1, date: dateStr, day: String(data[r][1] || ''), time: String(data[r][2] || ''), course: String(data[r][3] || ''), component: String(data[r][4] || 'L'), periods: Number(data[r][5] || 1), weight: Number(data[r][6] || 1), wtPts: Number(data[r][7] || 1), status: String(data[r][8] || 'Scheduled'), effectiveStatus: String(data[r][9] || data[r][8] || 'Scheduled') });
+    out.push({
+      row: r + 1,
+      date: dateStr,
+      day: String(disp[r][1] || ''),
+      time: String(disp[r][2] || ''),
+      course: String(disp[r][3] || ''),
+      component: String(disp[r][4] || 'L'),
+      periods: Number(data[r][5] || 1),
+      weight: Number(data[r][6] || 1),
+      wtPts: Number(data[r][7] || 1),
+      status: String(disp[r][8] || 'Scheduled'),
+      effectiveStatus: String(disp[r][9] || disp[r][8] || 'Scheduled')
+    });
   }
   return out;
 }
+
+function readTimetable_(ss) {
+  const sh = ss.getSheetByName(SHEET_TIMETABLE);
+  if (!sh) return [];
+  const data = sh.getDataRange().getValues();
+  const disp = sh.getDataRange().getDisplayValues();
+  const out = [];
+  for (let r = 1; r < data.length; r++) {
+    if (!disp[r][0]) continue;
+    out.push({
+      day: String(disp[r][0] || ''),
+      slots: String(disp[r][1] || ''),
+      time: String(disp[r][2] || ''),
+      course: String(disp[r][3] || ''),
+      component: String(disp[r][4] || 'L'),
+      section: String(disp[r][5] || ''),
+      room: String(disp[r][6] || ''),
+      periods: Number(data[r][7] || 1),
+      weight: Number(data[r][8] || 1),
+      wtPts: Number(data[r][9] || (Number(data[r][7] || 1) * Number(data[r][8] || 1)))
+    });
+  }
+  return out;
+}
+
 function readSuddenHolidays_(ss) {
   const sh = ss.getSheetByName(SHEET_HOLIDAYS);
   if (!sh) return [];
@@ -562,27 +617,29 @@ function readSuddenHolidays_(ss) {
 function readTasks_(ss) {
   const sh = ss.getSheetByName(SHEET_TASKS);
   if (!sh) return [];
-  const data = sh.getDataRange().getValues(), out = [];
+  const data = sh.getDataRange().getValues(), disp = sh.getDataRange().getDisplayValues(), out = [];
   for (let r = 1; r < data.length; r++) {
-    if (!data[r][1]) continue;
-    out.push({ id: String(data[r][0] || ('R' + (r + 1))), title: String(data[r][1]), course: String(data[r][2] || ''), dueDate: formatDateVal_(data[r][3]), dueTime: String(data[r][4] || ''), priority: String(data[r][5] || 'Medium'), status: String(data[r][6] || 'Pending'), notes: String(data[r][7] || ''), googleTaskId: String(data[r][8] || ''), createdAt: String(data[r][9] || '') });
+    if (!disp[r][1]) continue;
+    const rawDue = String(disp[r][3] || '').trim();
+    out.push({ id: String(disp[r][0] || ('R' + (r + 1))), title: String(disp[r][1]), course: String(disp[r][2] || ''), dueDate: /^\\d{4}-\\d{2}-\\d{2}$/.test(rawDue) ? rawDue : formatDateVal_(data[r][3]), dueTime: String(disp[r][4] || ''), priority: String(disp[r][5] || 'Medium'), status: String(disp[r][6] || 'Pending'), notes: String(disp[r][7] || ''), googleTaskId: String(disp[r][8] || ''), createdAt: String(disp[r][9] || '') });
   }
   return out;
 }
 function readMoments_(ss) {
   const sh = ss.getSheetByName(SHEET_MOMENTS);
   if (!sh) return [];
-  const data = sh.getDataRange().getValues(), out = [];
+  const data = sh.getDataRange().getValues(), disp = sh.getDataRange().getDisplayValues(), out = [];
   for (let r = 1; r < data.length; r++) {
-    if (!data[r][3]) continue;
-    out.push({ id: String(data[r][0] || ('M' + (r + 1))), date: formatDateVal_(data[r][1]), time: String(data[r][2] || ''), title: String(data[r][3]), mood: String(data[r][4] || 'Great'), tag: String(data[r][5] || ''), notes: String(data[r][6] || ''), photoUrl: String(data[r][7] || ''), createdAt: String(data[r][8] || '') });
+    if (!disp[r][3]) continue;
+    const rawD = String(disp[r][1] || '').trim();
+    out.push({ id: String(disp[r][0] || ('M' + (r + 1))), date: /^\\d{4}-\\d{2}-\\d{2}$/.test(rawD) ? rawD : formatDateVal_(data[r][1]), time: String(disp[r][2] || ''), title: String(disp[r][3]), mood: String(disp[r][4] || 'Great'), tag: String(disp[r][5] || ''), notes: String(disp[r][6] || ''), photoUrl: String(disp[r][7] || ''), createdAt: String(disp[r][8] || '') });
   }
   return out.reverse();
 }
 function formatDateVal_(v) {
   if (!v) return '';
-  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-  return String(v).slice(0, 10);
+  if (v instanceof Date) return Utilities.formatDate(v, SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+  return String(v).trim().slice(0, 10);
 }
 function jsonOut(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
@@ -592,10 +649,16 @@ function jsonOut(obj) {
       const today = getTodayIso();
       return {
         sessions: [
-          { row: 2, date: today, day: 'Today', time: '09:20-11:00', course: 'COURSE-101', component: 'L', periods: 2, weight: 1.0, wtPts: 2.0, status: 'Present' },
-          { row: 3, date: today, day: 'Today', time: '11:10-12:50', course: 'COURSE-202', component: 'P', periods: 2, weight: 0.5, wtPts: 1.0, status: 'Scheduled' },
-          { row: 4, date: today, day: 'Today', time: '13:50-15:40', course: 'CRT', component: 'CRT', periods: 2, weight: 1.0, wtPts: 2.0, status: 'Scheduled' },
-          { row: 5, date: today, day: 'Today', time: '15:50-17:30', course: 'COURSE-101', component: 'S', periods: 2, weight: 0.25, wtPts: 0.5, status: 'Bunk' }
+          { row: 2, date: today, day: 'Mon', time: '09:20-11:00', course: 'COURSE-101', component: 'L', periods: 2, weight: 1.0, wtPts: 2.0, status: 'Present' },
+          { row: 3, date: today, day: 'Mon', time: '11:10-12:50', course: 'COURSE-202', component: 'P', periods: 2, weight: 0.5, wtPts: 1.0, status: 'Scheduled' },
+          { row: 4, date: today, day: 'Mon', time: '13:50-15:40', course: 'CRT', component: 'CRT', periods: 2, weight: 1.0, wtPts: 2.0, status: 'Scheduled' },
+          { row: 5, date: today, day: 'Mon', time: '15:50-17:30', course: 'COURSE-101', component: 'S', periods: 2, weight: 0.25, wtPts: 0.5, status: 'Bunk' }
+        ],
+        timetable: [
+          { day: 'Mon', slots: '3-4', time: '09:20-11:00', course: 'COURSE-101', component: 'L', section: 'S-01', room: 'R101', periods: 2, weight: 1.0, wtPts: 2.0 },
+          { day: 'Mon', slots: '5-6', time: '11:10-12:50', course: 'COURSE-202', component: 'P', section: 'S-02', room: 'Lab-2', periods: 2, weight: 0.5, wtPts: 1.0 },
+          { day: 'Wed', slots: '3-4', time: '09:20-11:00', course: 'CRT', component: 'CRT', section: 'CRT', room: 'Campus', periods: 2, weight: 1.0, wtPts: 2.0 },
+          { day: 'Fri', slots: '10-11', time: '15:40-17:20', course: 'COURSE-101', component: 'S', section: 'S-01', room: 'R105', periods: 2, weight: 0.25, wtPts: 0.5 }
         ],
         holidays: [{ date: '2027-01-26', reason: 'Sample Holiday' }],
         tasks: [
@@ -609,12 +672,15 @@ function jsonOut(obj) {
     }
 
     const STORAGE_KEY = 'klu_hub_config_v2';
+    const DAYS_ORDER = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const state = {
       apiUrl: '',
       sampleMode: false,
       activeTab: 'attendance',
       selectedDate: getTodayIso(),
       slotFilter: 'all',
+      ttDay: 'all',
+      ttCourse: 'all',
       taskFilter: 'all',
       taskSearch: '',
       momentMood: 'Great',
@@ -622,6 +688,7 @@ function jsonOut(obj) {
       momentSearch: '',
       simExtraBunks: {},
       sessions: [],
+      timetable: [],
       holidays: [],
       tasks: [],
       moments: [],
@@ -671,6 +738,23 @@ function jsonOut(obj) {
       return m ? Number(m[1]) * 60 + Number(m[2]) : 0;
     }
 
+    function deriveTimetableIfMissing() {
+      if (state.timetable && state.timetable.length) return state.timetable;
+      const seen = new Map();
+      state.sessions.forEach(s => {
+        const key = `${s.day}|${s.time}|${s.course}|${s.component}`;
+        if (!seen.has(key)) {
+          seen.set(key, { day: s.day, slots: '', time: s.time, course: s.course, component: s.component, section: '', room: '', periods: s.periods, weight: s.weight, wtPts: s.wtPts });
+        }
+      });
+      return Array.from(seen.values());
+    }
+
+    function lookupMeta(s) {
+      const tt = state.timetable || [];
+      return tt.find(t => t.day === s.day && t.time === s.time && t.course === s.course) || null;
+    }
+
     async function fetchFromSheet() {
       if (!state.apiUrl) { showToast('Connect your Sheet Web App URL in the Backend tab first.', 'warn'); return; }
       showToast('Syncing from Google Sheet...', 'info');
@@ -681,6 +765,7 @@ function jsonOut(obj) {
         state.sampleMode = false;
         state.simExtraBunks = {};
         state.sessions = data.sessions || [];
+        state.timetable = data.timetable || [];
         state.holidays = data.holidays || [];
         state.tasks = data.tasks || [];
         state.moments = data.moments || [];
@@ -689,7 +774,7 @@ function jsonOut(obj) {
           if (upcoming) state.selectedDate = upcoming.date;
         }
         renderAll();
-        showToast(`Synced ${state.sessions.length} slots, ${state.tasks.length} tasks & ${state.moments.length} moments.`, 'success');
+        showToast(`Synced ${state.sessions.length} slots & ${state.timetable.length || deriveTimetableIfMissing().length} timetable blocks.`, 'success');
       } catch (err) {
         showToast('Could not reach Sheet Web App. Check deployment URL.', 'error');
       }
@@ -710,6 +795,7 @@ function jsonOut(obj) {
       updateHeaderAndBadges();
       document.getElementById('datePicker').value = state.selectedDate;
       renderAttendance();
+      renderTimetable();
       renderCourses(false);
       renderTasks();
       renderMoments();
@@ -747,11 +833,9 @@ function jsonOut(obj) {
       document.getElementById('navTaskBadge').textContent = pendingTasks;
       document.getElementById('navMomentBadge').textContent = state.moments.length;
       const mobT = document.getElementById('mobTaskBadge');
-      mobT.textContent = pendingTasks;
-      mobT.classList.toggle('hidden', pendingTasks === 0);
+      mobT.textContent = pendingTasks; mobT.classList.toggle('hidden', pendingTasks === 0);
       const mobM = document.getElementById('mobMomentBadge');
-      mobM.textContent = state.moments.length;
-      mobM.classList.toggle('hidden', state.moments.length === 0);
+      mobM.textContent = state.moments.length; mobM.classList.toggle('hidden', state.moments.length === 0);
     }
 
     function renderAttendance() {
@@ -769,10 +853,9 @@ function jsonOut(obj) {
       if (state.slotFilter === 'afternoon') slots = slots.filter(s => parseStartMinutes(s.time) >= 780);
       if (state.slotFilter === 'crt') slots = slots.filter(s => String(s.course).toUpperCase() === 'CRT' || String(s.component).toUpperCase() === 'CRT');
 
-      const countText = state.slotFilter === 'all'
+      document.getElementById('dayCountBadge').textContent = state.slotFilter === 'all'
         ? `${allDaySlots.length} slot${allDaySlots.length === 1 ? '' : 's'}`
         : `${slots.length} of ${allDaySlots.length} slots`;
-      document.getElementById('dayCountBadge').textContent = countText;
 
       const nowBanner = document.getElementById('nowBanner');
       if (dayIso === getTodayIso() && slots.length && !hol) {
@@ -794,17 +877,12 @@ function jsonOut(obj) {
         return;
       }
 
-      const badgeStyles = {
-        Present: 'bg-emerald-100 text-emerald-800',
-        Bunk: 'bg-rose-100 text-rose-800',
-        Cancelled: 'bg-slate-200 text-slate-700',
-        Holiday: 'bg-amber-100 text-amber-800',
-        Scheduled: 'bg-indigo-50 text-indigo-700'
-      };
+      const badgeStyles = { Present: 'bg-emerald-100 text-emerald-800', Bunk: 'bg-rose-100 text-rose-800', Cancelled: 'bg-slate-200 text-slate-700', Holiday: 'bg-amber-100 text-amber-800', Scheduled: 'bg-indigo-50 text-indigo-700' };
       const btnBase = 'status-btn flex-1 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border';
 
       container.innerHTML = slots.map(s => {
         const eff = effectiveStatus(s);
+        const meta = lookupMeta(s);
         const disabledAttr = hol ? 'disabled' : '';
         const dimClass = hol ? 'opacity-45 pointer-events-none' : '';
         return `
@@ -814,8 +892,10 @@ function jsonOut(obj) {
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="text-xs font-mono font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">${escapeHtml(s.time)}</span>
                   <span class="text-xs font-semibold text-slate-500">${escapeHtml(s.component)} • ${s.wtPts} wt-pts</span>
+                  ${meta && meta.slots ? `<span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">Slot ${escapeHtml(meta.slots)}</span>` : ''}
                 </div>
                 <h3 class="text-base font-bold text-slate-900 mt-1.5">${escapeHtml(s.course)}</h3>
+                ${meta && (meta.room || meta.section) ? `<p class="text-xs text-slate-500 mt-0.5">${meta.section ? 'Sec ' + escapeHtml(meta.section) : ''}${meta.section && meta.room ? ' • ' : ''}${meta.room ? 'Room ' + escapeHtml(meta.room) : ''}</p>` : ''}
               </div>
               <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badgeStyles[eff] || badgeStyles.Scheduled}">${escapeHtml(eff)}</span>
             </div>
@@ -833,16 +913,72 @@ function jsonOut(obj) {
       if (window.lucide) lucide.createIcons();
     }
 
+    function renderTimetable() {
+      const list = deriveTimetableIfMissing();
+      const container = document.getElementById('timetableContainer');
+      const courseSelect = document.getElementById('ttCourseFilter');
+
+      // Populate course dropdown preserving selection
+      const courses = Array.from(new Set(list.map(r => r.course))).sort();
+      const prevCourse = state.ttCourse;
+      courseSelect.innerHTML = '<option value="all">All Courses</option>' + courses.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      courseSelect.value = courses.includes(prevCourse) ? prevCourse : 'all';
+      state.ttCourse = courseSelect.value;
+
+      if (!list.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">Connect your Google Sheet or click "Try Sample Data" to view your weekly timetable.</div>`;
+        return;
+      }
+
+      const compBadge = {
+        L: 'bg-blue-100 text-blue-800',
+        T: 'bg-indigo-100 text-indigo-800',
+        P: 'bg-teal-100 text-teal-800',
+        S: 'bg-amber-100 text-amber-800',
+        CRT: 'bg-purple-100 text-purple-800'
+      };
+      const daysToShow = state.ttDay === 'all' ? DAYS_ORDER : [state.ttDay];
+      const sections = daysToShow.map(day => {
+        let rows = list.filter(r => r.day === day);
+        if (state.ttCourse !== 'all') rows = rows.filter(r => r.course === state.ttCourse);
+        rows.sort((a, b) => parseStartMinutes(a.time) - parseStartMinutes(b.time));
+        if (!rows.length) return '';
+        const hasCrt = rows.some(r => r.component === 'CRT' || r.course === 'CRT');
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">${day}</h3>
+              <span class="text-xs font-semibold text-slate-500">${rows.length} block${rows.length === 1 ? '' : 's'}${hasCrt ? ' • Lunch Break 12:50–13:50' : ''}</span>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${rows.map(r => `
+                <div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-mono font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">${escapeHtml(r.time)}</span>
+                    ${r.slots ? `<span class="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">Slot ${escapeHtml(r.slots)}</span>` : ''}
+                    <span class="text-sm font-bold text-slate-900">${escapeHtml(r.course)}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${compBadge[r.component] || 'bg-slate-100 text-slate-700'}">${escapeHtml(r.component)} (${Math.round((Number(r.weight)||1)*100)}%)</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                    ${r.section ? `<span class="px-2 py-0.5 rounded bg-slate-50 border border-slate-200 font-medium">Sec ${escapeHtml(r.section)}</span>` : ''}
+                    ${r.room ? `<span class="px-2 py-0.5 rounded bg-slate-50 border border-slate-200 font-medium">Room ${escapeHtml(r.room)}</span>` : ''}
+                    <span class="font-semibold text-slate-700">${r.periods}p • ${Number(r.wtPts).toFixed(2)} wt-pts</span>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }).filter(Boolean).join('');
+
+      container.innerHTML = sections || `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No timetable blocks match this day/course filter.</div>`;
+    }
+
     function computeCourseStats() {
       const map = new Map();
       state.sessions.forEach(s => {
         const eff = effectiveStatus(s);
         if (eff === 'Cancelled' || eff === 'Holiday') return;
-        if (!map.has(s.course)) {
-          map.set(s.course, { course: s.course, totalPts: 0, presentPts: 0, bunkPts: 0, remainingPts: 0 });
-        }
-        const c = map.get(s.course);
-        const pts = Number(s.wtPts) || 0;
+        if (!map.has(s.course)) map.set(s.course, { course: s.course, totalPts: 0, presentPts: 0, bunkPts: 0, remainingPts: 0 });
+        const c = map.get(s.course), pts = Number(s.wtPts) || 0;
         c.totalPts += pts;
         if (eff === 'Present') c.presentPts += pts;
         else if (eff === 'Bunk') c.bunkPts += pts;
@@ -866,9 +1002,7 @@ function jsonOut(obj) {
       const stats = computeCourseStats();
       const cardsEl = document.getElementById('courseCards');
       const pillsEl = document.getElementById('courseSummaryPills');
-
-      const promoted = stats.filter(c => c.standing === 'Promoted').length;
-      pillsEl.innerHTML = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">${promoted} / ${stats.length} on track ≥85%</span>`;
+      pillsEl.innerHTML = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">${stats.filter(c => c.standing === 'Promoted').length} / ${stats.length} on track ≥85%</span>`;
 
       if (!stats.length) {
         cardsEl.innerHTML = `<div class="md:col-span-3 bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">Connect your Google Sheet or load Sample Data to inspect per-course 85% / 75% standings.</div>`;
@@ -883,14 +1017,8 @@ function jsonOut(obj) {
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badge}">${c.standing}</span>
               </div>
               <div class="grid grid-cols-2 gap-2 text-xs">
-                <div class="p-2.5 rounded-xl bg-slate-50">
-                  <p class="text-slate-500">Conducted %</p>
-                  <p class="text-base font-extrabold text-slate-900">${c.currentPct.toFixed(1)}%</p>
-                </div>
-                <div class="p-2.5 rounded-xl bg-slate-50">
-                  <p class="text-slate-500">Max Possible</p>
-                  <p class="text-base font-extrabold ${txt}">${c.maxPossiblePct.toFixed(1)}%</p>
-                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50"><p class="text-slate-500">Conducted %</p><p class="text-base font-extrabold text-slate-900">${c.currentPct.toFixed(1)}%</p></div>
+                <div class="p-2.5 rounded-xl bg-slate-50"><p class="text-slate-500">Max Possible</p><p class="text-base font-extrabold ${txt}">${c.maxPossiblePct.toFixed(1)}%</p></div>
               </div>
               <div class="text-xs text-slate-600 space-y-1">
                 <div class="flex justify-between"><span>Safe Bunk (≥85%):</span><strong class="text-emerald-700">${c.safeBunk85.toFixed(2)} wt-pts</strong></div>
@@ -911,38 +1039,21 @@ function jsonOut(obj) {
 
       const ctx = document.getElementById('coursesChart');
       if (stats.length && window.Chart) {
-        const labels = stats.map(s => s.course);
-        const values = stats.map(s => Number(s.maxPossiblePct.toFixed(1)));
-        const colors = stats.map(s => s.maxPossiblePct >= 85 ? '#10b981' : (s.maxPossiblePct >= 75 ? '#f59e0b' : '#f43f5e'));
+        const labels = stats.map(s => s.course), values = stats.map(s => Number(s.maxPossiblePct.toFixed(1))), colors = stats.map(s => s.maxPossiblePct >= 85 ? '#10b981' : (s.maxPossiblePct >= 75 ? '#f59e0b' : '#f43f5e'));
         if (state.chart) {
-          state.chart.data.labels = labels;
-          state.chart.data.datasets[0].data = values;
-          state.chart.data.datasets[0].backgroundColor = colors;
+          state.chart.data.labels = labels; state.chart.data.datasets[0].data = values; state.chart.data.datasets[0].backgroundColor = colors;
           state.chart.update(animateChart ? undefined : 'none');
         } else {
-          state.chart = new Chart(ctx, {
-            type: 'bar',
-            data: { labels, datasets: [{ label: 'Max Possible %', data: values, backgroundColor: colors, borderRadius: 8 }] },
-            options: { responsive: true, maintainAspectRatio: false, animation: { duration: 250 }, scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } }, plugins: { legend: { display: false } } }
-          });
+          state.chart = new Chart(ctx, { type: 'bar', data: { labels, datasets: [{ label: 'Max Possible %', data: values, backgroundColor: colors, borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false, animation: { duration: 250 }, scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } }, plugins: { legend: { display: false } } } });
         }
-      } else if (state.chart) {
-        state.chart.destroy();
-        state.chart = null;
-      }
+      } else if (state.chart) { state.chart.destroy(); state.chart = null; }
 
       const holEl = document.getElementById('holidaysList');
-      if (!state.holidays.length) {
-        holEl.innerHTML = '<p class="text-xs text-slate-400">No sudden holidays logged yet.</p>';
-      } else {
-        holEl.innerHTML = state.holidays.map(h => `
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900">
-            ${escapeHtml(h.date)} — ${escapeHtml(h.reason)}
-            <button data-delholiday="${escapeHtml(h.date)}" class="p-0.5 rounded-full hover:bg-amber-200 text-amber-800 inline-flex items-center justify-center" title="Remove holiday" aria-label="Remove holiday">
-              <i data-lucide="x" class="w-3 h-3"></i>
-            </button>
-          </span>`).join('');
-      }
+      holEl.innerHTML = state.holidays.length ? state.holidays.map(h => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900">
+          ${escapeHtml(h.date)} — ${escapeHtml(h.reason)}
+          <button data-delholiday="${escapeHtml(h.date)}" class="p-0.5 rounded-full hover:bg-amber-200 text-amber-800 inline-flex items-center justify-center" title="Remove holiday" aria-label="Remove holiday"><i data-lucide="x" class="w-3 h-3"></i></button>
+        </span>`).join('') : '<p class="text-xs text-slate-400">No sudden holidays logged yet.</p>';
       if (window.lucide) lucide.createIcons();
     }
 
@@ -957,10 +1068,7 @@ function jsonOut(obj) {
 
       if (!items.length) {
         const hasAny = state.tasks.length > 0;
-        listEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-2">
-          <p class="text-sm text-slate-500">${hasAny ? 'No tasks match your current filter or search.' : 'No tasks yet. Add one above to save to your Sheet and sync to Google Tasks.'}</p>
-          ${hasAny ? '<button id="btnResetTaskFilter" class="text-xs font-semibold text-brand-600 hover:underline">Clear filters</button>' : ''}
-        </div>`;
+        listEl.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-2"><p class="text-sm text-slate-500">${hasAny ? 'No tasks match your current filter or search.' : 'No tasks yet. Add one above to save to your Sheet and sync to Google Tasks.'}</p>${hasAny ? '<button id="btnResetTaskFilter" class="text-xs font-semibold text-brand-600 hover:underline">Clear filters</button>' : ''}</div>`;
         const rf = document.getElementById('btnResetTaskFilter');
         if (rf) rf.addEventListener('click', () => { state.taskFilter = 'all'; state.taskSearch = ''; document.getElementById('taskSearch').value = ''; document.querySelectorAll('.task-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.taskfilter === 'all')); renderTasks(); });
         return;
@@ -972,9 +1080,7 @@ function jsonOut(obj) {
         return `
           <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-start justify-between gap-3 ${done ? 'opacity-70' : ''}">
             <div class="flex items-start gap-3">
-              <button data-toggletask="${escapeHtml(t.id)}" class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-brand-500'}" aria-label="Toggle task complete">
-                ${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
-              </button>
+              <button data-toggletask="${escapeHtml(t.id)}" class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-brand-500'}" aria-label="Toggle task complete">${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}</button>
               <div class="space-y-1">
                 <p class="text-sm font-semibold ${done ? 'line-through text-slate-500' : 'text-slate-900'}">${escapeHtml(t.title)}</p>
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -986,9 +1092,7 @@ function jsonOut(obj) {
                 ${t.notes ? `<p class="text-xs text-slate-500">${escapeHtml(t.notes)}</p>` : ''}
               </div>
             </div>
-            <button data-deltask="${escapeHtml(t.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0" title="Delete task" aria-label="Delete task">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
+            <button data-deltask="${escapeHtml(t.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0" title="Delete task" aria-label="Delete task"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
           </div>`;
       }).join('');
       if (window.lucide) lucide.createIcons();
@@ -1003,10 +1107,7 @@ function jsonOut(obj) {
 
       if (!items.length) {
         const hasAny = state.moments.length > 0;
-        listEl.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-2">
-          <p class="text-sm text-slate-500">${hasAny ? 'No moments match this mood or search.' : 'No moments recorded yet. Capture your first highlight above!'}</p>
-          ${hasAny ? '<button id="btnResetMomFilter" class="text-xs font-semibold text-brand-600 hover:underline">Show all moments</button>' : ''}
-        </div>`;
+        listEl.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-2"><p class="text-sm text-slate-500">${hasAny ? 'No moments match this mood or search.' : 'No moments recorded yet. Capture your first highlight above!'}</p>${hasAny ? '<button id="btnResetMomFilter" class="text-xs font-semibold text-brand-600 hover:underline">Show all moments</button>' : ''}</div>`;
         const rf = document.getElementById('btnResetMomFilter');
         if (rf) rf.addEventListener('click', () => { state.momentFilterMood = 'all'; state.momentSearch = ''; document.getElementById('momFilterMood').value = 'all'; document.getElementById('momSearch').value = ''; renderMoments(); });
         return;
@@ -1017,17 +1118,13 @@ function jsonOut(obj) {
           <div class="flex items-start justify-between gap-2">
             <div>
               <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-                <span>${escapeHtml(m.date)}</span>
-                <span>•</span>
-                <span>${escapeHtml(m.time)}</span>
+                <span>${escapeHtml(m.date)}</span><span>•</span><span>${escapeHtml(m.time)}</span>
                 <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">${escapeHtml(m.mood)}</span>
                 ${m.tag ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(m.tag)}</span>` : ''}
               </div>
               <h3 class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(m.title)}</h3>
             </div>
-            <button data-delmoment="${escapeHtml(m.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 shrink-0" title="Delete moment" aria-label="Delete moment">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            </button>
+            <button data-delmoment="${escapeHtml(m.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 shrink-0" title="Delete moment" aria-label="Delete moment"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
           </div>
           ${m.notes ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(m.notes)}</p>` : ''}
           ${m.photoUrl ? `<a href="${escapeHtml(m.photoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:underline">Open attached photo link →</a>` : ''}
@@ -1038,6 +1135,7 @@ function jsonOut(obj) {
     function renderBackendStats() {
       document.getElementById('apiUrlInput').value = state.apiUrl;
       document.getElementById('statSessions').textContent = state.sessions.length;
+      document.getElementById('statTimetable').textContent = deriveTimetableIfMissing().length;
       document.getElementById('statHolidays').textContent = state.holidays.length;
       document.getElementById('statTasks').textContent = state.tasks.length;
       document.getElementById('statMoments').textContent = state.moments.length;
@@ -1046,7 +1144,7 @@ function jsonOut(obj) {
     function switchTab(tabName) {
       state.activeTab = tabName;
       document.querySelectorAll('.tab-btn, .mob-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
-      ['attendance', 'courses', 'tasks', 'moments', 'backend'].forEach(t => {
+      ['attendance', 'timetable', 'courses', 'tasks', 'moments', 'backend'].forEach(t => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tabName);
       });
       if (tabName === 'courses') renderCourses(true);
@@ -1054,9 +1152,7 @@ function jsonOut(obj) {
     }
 
     function initEvents() {
-      document.querySelectorAll('.tab-btn, .mob-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
+      document.querySelectorAll('.tab-btn, .mob-tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       document.getElementById('btnQuickSync').addEventListener('click', fetchFromSheet);
       document.getElementById('btnBannerSetup').addEventListener('click', () => switchTab('backend'));
       document.getElementById('btnSlimConnect').addEventListener('click', () => switchTab('backend'));
@@ -1064,25 +1160,21 @@ function jsonOut(obj) {
       const toggleSample = () => {
         if (state.sampleMode) {
           state.sampleMode = false; state.simExtraBunks = {};
-          state.sessions = []; state.holidays = []; state.tasks = []; state.moments = [];
-          renderAll();
-          showToast('Exited Sample Preview.', 'info');
+          state.sessions = []; state.timetable = []; state.holidays = []; state.tasks = []; state.moments = [];
+          renderAll(); showToast('Exited Sample Preview.', 'info');
         } else {
           const sample = buildSampleData();
           state.sampleMode = true; state.simExtraBunks = {};
-          state.sessions = sample.sessions; state.holidays = sample.holidays;
-          state.tasks = sample.tasks; state.moments = sample.moments;
+          state.sessions = sample.sessions; state.timetable = sample.timetable;
+          state.holidays = sample.holidays; state.tasks = sample.tasks; state.moments = sample.moments;
           state.selectedDate = getTodayIso();
-          renderAll();
-          showToast('Sample Preview loaded.', 'info');
+          renderAll(); showToast('Sample Preview loaded.', 'info');
         }
       };
       document.getElementById('btnSampleToggle').addEventListener('click', toggleSample);
       document.getElementById('btnBannerSample').addEventListener('click', toggleSample);
 
-      document.getElementById('datePicker').addEventListener('change', e => {
-        if (e.target.value) { state.selectedDate = e.target.value; renderAttendance(); }
-      });
+      document.getElementById('datePicker').addEventListener('change', e => { if (e.target.value) { state.selectedDate = e.target.value; renderAttendance(); } });
       document.getElementById('btnPrevDay').addEventListener('click', () => { state.selectedDate = shiftDate(state.selectedDate, -1); renderAll(); });
       document.getElementById('btnNextDay').addEventListener('click', () => { state.selectedDate = shiftDate(state.selectedDate, 1); renderAll(); });
       document.getElementById('btnToday').addEventListener('click', () => { state.selectedDate = getTodayIso(); renderAll(); });
@@ -1096,15 +1188,22 @@ function jsonOut(obj) {
         });
       });
 
+      document.querySelectorAll('.tt-day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.ttDay = btn.dataset.ttday;
+          document.querySelectorAll('.tt-day-btn').forEach(b => b.classList.toggle('active', b === btn));
+          renderTimetable();
+        });
+      });
+      document.getElementById('ttCourseFilter').addEventListener('change', e => { state.ttCourse = e.target.value; renderTimetable(); });
+
       document.getElementById('slotsList').addEventListener('click', async e => {
         const btn = e.target.closest('[data-setstatus]');
         if (!btn || btn.disabled) return;
         const row = Number(btn.dataset.row), status = btn.dataset.setstatus;
         const slot = state.sessions.find(s => Number(s.row) === row);
         if (!slot) return;
-        slot.status = status;
-        renderAll();
-        showToast(`${slot.course} marked ${status}.`, 'success');
+        slot.status = status; renderAll(); showToast(`${slot.course} marked ${status}.`, 'success');
         await postToSheet({ action: 'updateStatus', row, status });
       });
 
@@ -1112,8 +1211,7 @@ function jsonOut(obj) {
         if (isHoliday(state.selectedDate)) { showToast('Remove Sudden Holiday first to edit slots.', 'warn'); return; }
         const daySlots = state.sessions.filter(s => s.date === state.selectedDate);
         if (!daySlots.length) return;
-        daySlots.forEach(s => s.status = status);
-        renderAll();
+        daySlots.forEach(s => s.status = status); renderAll();
         showToast(`All ${daySlots.length} slots marked ${status}.`, 'success');
         await postToSheet({ action: 'bulkUpdateStatus', rows: daySlots.map(s => s.row), status });
       };
@@ -1122,104 +1220,52 @@ function jsonOut(obj) {
 
       document.getElementById('btnToggleHoliday').addEventListener('click', async () => {
         const d = state.selectedDate;
-        if (isHoliday(d)) {
-          state.holidays = state.holidays.filter(h => h.date !== d);
-          renderAll();
-          showToast(`Removed sudden holiday for ${d}.`, 'info');
-          await postToSheet({ action: 'removeHoliday', date: d });
-        } else {
-          state.holidays.push({ date: d, reason: 'Sudden Holiday' });
-          renderAll();
-          showToast(`Marked ${d} as Sudden Holiday.`, 'warn');
-          await postToSheet({ action: 'addHoliday', date: d, reason: 'Sudden Holiday' });
-        }
+        if (isHoliday(d)) { state.holidays = state.holidays.filter(h => h.date !== d); renderAll(); showToast(`Removed sudden holiday for ${d}.`, 'info'); await postToSheet({ action: 'removeHoliday', date: d }); }
+        else { state.holidays.push({ date: d, reason: 'Sudden Holiday' }); renderAll(); showToast(`Marked ${d} as Sudden Holiday.`, 'warn'); await postToSheet({ action: 'addHoliday', date: d, reason: 'Sudden Holiday' }); }
       });
 
-      // What-If Bunk Simulator delegation
       document.getElementById('courseCards').addEventListener('click', e => {
         const btn = e.target.closest('[data-simcourse]');
         if (!btn) return;
-        const course = btn.dataset.simcourse;
-        const delta = Number(btn.dataset.simdelta);
+        const course = btn.dataset.simcourse, delta = Number(btn.dataset.simdelta);
         state.simExtraBunks[course] = Math.max(0, (state.simExtraBunks[course] || 0) + delta);
         renderCourses(false);
       });
 
       document.getElementById('holidayForm').addEventListener('submit', async e => {
         e.preventDefault();
-        const date = document.getElementById('holDate').value;
-        const reason = document.getElementById('holReason').value.trim();
+        const date = document.getElementById('holDate').value, reason = document.getElementById('holReason').value.trim();
         if (!date || !reason) return;
         if (!isHoliday(date)) state.holidays.push({ date, reason });
-        e.target.reset();
-        renderAll();
-        showToast(`Sudden holiday added: ${date}`, 'success');
+        e.target.reset(); renderAll(); showToast(`Sudden holiday added: ${date}`, 'success');
         await postToSheet({ action: 'addHoliday', date, reason });
       });
       document.getElementById('holidaysList').addEventListener('click', async e => {
         const btn = e.target.closest('[data-delholiday]');
         if (!btn) return;
-        const date = btn.dataset.delholiday;
-        state.holidays = state.holidays.filter(h => h.date !== date);
-        renderAll();
-        showToast(`Removed holiday ${date}.`, 'info');
+        const date = btn.dataset.delholiday; state.holidays = state.holidays.filter(h => h.date !== date);
+        renderAll(); showToast(`Removed holiday ${date}.`, 'info');
         await postToSheet({ action: 'removeHoliday', date });
       });
 
       document.getElementById('taskForm').addEventListener('submit', async e => {
         e.preventDefault();
-        const task = {
-          id: 'T-' + Date.now(),
-          title: document.getElementById('taskTitle').value.trim(),
-          course: document.getElementById('taskCourse').value.trim(),
-          dueDate: document.getElementById('taskDueDate').value,
-          dueTime: document.getElementById('taskDueTime').value,
-          priority: document.getElementById('taskPriority').value,
-          status: 'Pending',
-          notes: document.getElementById('taskNotes').value.trim(),
-          googleTaskId: ''
-        };
+        const task = { id: 'T-' + Date.now(), title: document.getElementById('taskTitle').value.trim(), course: document.getElementById('taskCourse').value.trim(), dueDate: document.getElementById('taskDueDate').value, dueTime: document.getElementById('taskDueTime').value, priority: document.getElementById('taskPriority').value, status: 'Pending', notes: document.getElementById('taskNotes').value.trim(), googleTaskId: '' };
         if (!task.title) return;
-        state.tasks.unshift(task);
-        e.target.reset();
-        renderAll();
+        state.tasks.unshift(task); e.target.reset(); renderAll();
         showToast(state.apiUrl && !state.sampleMode ? 'Task added — syncing to Sheet & Google Tasks...' : 'Task added (local preview).', 'success');
         const res = await postToSheet({ action: 'addTask', ...task });
-        if (res && res.ok && res.tasks) {
-          state.tasks = res.tasks;
-          renderAll();
-          showToast(res.googleTaskId ? 'Synced to Sheet & Google Tasks!' : 'Saved to Sheet.', 'success');
-        }
+        if (res && res.ok && res.tasks) { state.tasks = res.tasks; renderAll(); showToast(res.googleTaskId ? 'Synced to Sheet & Google Tasks!' : 'Saved to Sheet.', 'success'); }
       });
 
       document.getElementById('tasksList').addEventListener('click', async e => {
         const toggleBtn = e.target.closest('[data-toggletask]');
-        if (toggleBtn) {
-          const id = toggleBtn.dataset.toggletask;
-          const t = state.tasks.find(x => x.id === id);
-          if (!t) return;
-          t.status = t.status === 'Completed' ? 'Pending' : 'Completed';
-          renderAll();
-          await postToSheet({ action: 'toggleTask', id, status: t.status });
-          return;
-        }
+        if (toggleBtn) { const t = state.tasks.find(x => x.id === toggleBtn.dataset.toggletask); if (!t) return; t.status = t.status === 'Completed' ? 'Pending' : 'Completed'; renderAll(); await postToSheet({ action: 'toggleTask', id: t.id, status: t.status }); return; }
         const delBtn = e.target.closest('[data-deltask]');
-        if (delBtn) {
-          const id = delBtn.dataset.deltask;
-          state.tasks = state.tasks.filter(x => x.id !== id);
-          renderAll();
-          showToast('Task deleted.', 'info');
-          await postToSheet({ action: 'deleteTask', id });
-        }
+        if (delBtn) { state.tasks = state.tasks.filter(x => x.id !== delBtn.dataset.deltask); renderAll(); showToast('Task deleted.', 'info'); await postToSheet({ action: 'deleteTask', id: delBtn.dataset.deltask }); }
       });
 
-      document.querySelectorAll('.task-filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.taskFilter = btn.dataset.taskfilter;
-          document.querySelectorAll('.task-filter-btn').forEach(b => b.classList.toggle('active', b === btn));
-          renderTasks();
-        });
-      });
+      document.querySelectorAll('.task-filter-btn').forEach(btn => btn.addEventListener('click', () => { state.taskFilter = btn.dataset.taskfilter; document.querySelectorAll('.task-filter-btn').forEach(b => b.classList.toggle('active', b === btn)); renderTasks(); }));
       document.getElementById('taskSearch').addEventListener('input', e => { state.taskSearch = e.target.value; renderTasks(); });
       document.getElementById('btnPullTasks').addEventListener('click', async () => {
         if (!state.apiUrl || state.sampleMode) { showToast('Connect your live Sheet URL first.', 'warn'); return; }
@@ -1228,41 +1274,20 @@ function jsonOut(obj) {
         if (res && res.ok && res.tasks) { state.tasks = res.tasks; renderAll(); showToast('Tasks synced with Google Tasks!', 'success'); }
       });
 
-      document.querySelectorAll('.mood-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.momentMood = btn.dataset.mood;
-          document.querySelectorAll('.mood-chip').forEach(b => b.classList.toggle('active', b === btn));
-        });
-      });
+      document.querySelectorAll('.mood-chip').forEach(btn => btn.addEventListener('click', () => { state.momentMood = btn.dataset.mood; document.querySelectorAll('.mood-chip').forEach(b => b.classList.toggle('active', b === btn)); }));
       document.getElementById('momentForm').addEventListener('submit', async e => {
         e.preventDefault();
-        const moment = {
-          id: 'M-' + Date.now(),
-          date: document.getElementById('momDate').value,
-          time: document.getElementById('momTime').value,
-          title: document.getElementById('momTitle').value.trim(),
-          mood: state.momentMood,
-          tag: document.getElementById('momTag').value.trim(),
-          notes: document.getElementById('momNotes').value.trim(),
-          photoUrl: document.getElementById('momPhoto').value.trim()
-        };
+        const moment = { id: 'M-' + Date.now(), date: document.getElementById('momDate').value, time: document.getElementById('momTime').value, title: document.getElementById('momTitle').value.trim(), mood: state.momentMood, tag: document.getElementById('momTag').value.trim(), notes: document.getElementById('momNotes').value.trim(), photoUrl: document.getElementById('momPhoto').value.trim() };
         if (!moment.title) return;
-        state.moments.unshift(moment);
-        e.target.reset();
-        document.getElementById('momDate').value = getTodayIso();
-        document.getElementById('momTime').value = getNowTime();
-        renderAll();
+        state.moments.unshift(moment); e.target.reset(); document.getElementById('momDate').value = getTodayIso(); document.getElementById('momTime').value = getNowTime(); renderAll();
         showToast(state.apiUrl && !state.sampleMode ? 'Moment saved to Sheet!' : 'Moment saved (local preview).', 'success');
         await postToSheet({ action: 'addMoment', ...moment });
       });
       document.getElementById('momentsList').addEventListener('click', async e => {
         const delBtn = e.target.closest('[data-delmoment]');
         if (!delBtn) return;
-        const id = delBtn.dataset.delmoment;
-        state.moments = state.moments.filter(m => m.id !== id);
-        renderAll();
-        showToast('Moment removed.', 'info');
-        await postToSheet({ action: 'deleteMoment', id });
+        state.moments = state.moments.filter(m => m.id !== delBtn.dataset.delmoment); renderAll(); showToast('Moment removed.', 'info');
+        await postToSheet({ action: 'deleteMoment', id: delBtn.dataset.delmoment });
       });
       document.getElementById('momFilterMood').addEventListener('change', e => { state.momentFilterMood = e.target.value; renderMoments(); });
       document.getElementById('momSearch').addEventListener('input', e => { state.momentSearch = e.target.value; renderMoments(); });
@@ -1271,23 +1296,16 @@ function jsonOut(obj) {
         e.preventDefault();
         const url = document.getElementById('apiUrlInput').value.trim();
         if (!url.startsWith('https://')) { showToast('Enter a valid https:// Apps Script URL.', 'error'); return; }
-        state.apiUrl = url;
-        saveConfig();
-        await fetchFromSheet();
+        state.apiUrl = url; saveConfig(); await fetchFromSheet();
       });
       document.getElementById('btnDisconnect').addEventListener('click', () => {
         state.apiUrl = ''; saveConfig(); state.simExtraBunks = {};
-        state.sessions = []; state.holidays = []; state.tasks = []; state.moments = [];
-        renderAll();
-        showToast('Disconnected from Google Sheet.', 'info');
+        state.sessions = []; state.timetable = []; state.holidays = []; state.tasks = []; state.moments = [];
+        renderAll(); showToast('Disconnected from Google Sheet.', 'info');
       });
       document.getElementById('btnCopyScript').addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(APPS_SCRIPT_TEMPLATE); showToast('Code.gs copied to clipboard!', 'success'); }
-        catch (err) {
-          const ta = document.createElement('textarea'); ta.value = APPS_SCRIPT_TEMPLATE;
-          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-          showToast('Code.gs copied!', 'success');
-        }
+        catch (err) { const ta = document.createElement('textarea'); ta.value = APPS_SCRIPT_TEMPLATE; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); showToast('Code.gs copied!', 'success'); }
       });
     }
 
@@ -1301,10 +1319,7 @@ function jsonOut(obj) {
       document.getElementById('momDate').value = getTodayIso();
       document.getElementById('momTime').value = getNowTime();
       document.getElementById('taskDueDate').value = getTodayIso();
-      loadConfig();
-      initEvents();
-      startClock();
-      renderAll();
+      loadConfig(); initEvents(); startClock(); renderAll();
       if (state.apiUrl) fetchFromSheet();
     });
   </script>
